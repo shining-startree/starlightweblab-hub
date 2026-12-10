@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Starlight Web Lab — free tools for freight, tariffs, AI search and images</title>
-<meta name="description" content="Four free, browser-only tools for people who quote numbers and handle other people's files: NMFC freight class from density, US import landed cost, JSON-LD for AI search, and a local image converter that strips EXIF. No signup, no upload.">
+<title>Free freight class, duty and AI-search tools — nothing uploaded | Starlight Web Lab</title>
+<meta name="description" content="Five free browser tools: the freight class a carrier quotes from, the duty stack on one unit, the product facts an AI answer needs, and a photo converter that strips GPS without uploading. No signup, nothing uploaded.">
 <link rel="canonical" href="https://starlightweblab.com/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0B1E3A">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Starlight Web Lab">
 <meta property="og:title" content="Starlight Web Lab — free tools for freight, tariffs, AI search and images">
-<meta property="og:description" content="Freight class from density, US import landed cost, JSON-LD for AI search, and an image converter that removes EXIF. Four free tools that run in your browser: no account, nothing uploaded.">
+<meta property="og:description" content="The freight class a carrier quotes from, the duty stack on one unit, and the product facts an AI answer needs — plus a photo converter that strips GPS without uploading. Five free browser tools: no account, nothing uploaded.">
 <meta property="og:url" content="https://starlightweblab.com/">
 <meta property="og:image" content="https://starlightweblab.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -22,14 +22,14 @@
 <meta property="og:image:alt" content="Starlight Web Lab — four free browser tools: freight, tariffs, AI search and images">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Starlight Web Lab — free tools for freight, tariffs, AI search and images">
-<meta name="twitter:description" content="Freight class, landed cost, JSON-LD and local image conversion. Four free browser tools, no signup.">
+<meta name="twitter:description" content="Freight class, landed cost, AI-search schema, and photos that lose their GPS before they leave the tab. Five free tools, no signup.">
 <meta name="twitter:image" content="https://starlightweblab.com/og-image.png">
 
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 
 <script type="application/ld+json">
 {
@@ -162,19 +162,18 @@
 
   <section class="hero">
     <div class="wrap">
-      <span class="eyebrow">Four tools · all free in the browser</span>
-      <h1>Free tools for the numbers nobody wants to guess, and the files nobody should upload.</h1>
+      <span class="eyebrow">5 free tools · nothing uploaded · no signup</span>
+      <h1>A guessed number and an uploaded file <em>both come back as a bill.</em></h1>
       <p class="lede">
-        What freight class is this pallet? What does the duty stack add to a landed cost?
-        Will an AI answer engine find the facts on this product page? And where do those 60 product
-        photos go when a converter asks you to upload them? Starlight Web Lab publishes one small tool
-        per question — a single page, a few hundred milliseconds, no account.
+        The freight class on the BOL. The duty left out of the unit price. The GPS still inside the
+        photo you published. Each one is a small mistake that arrives as money weeks later — and each
+        of these five tools closes one in about a minute, with no account and nothing uploaded.
       </p>
-      <ul class="hero-facts">
-        <li>Runs in your browser</li>
-        <li>No signup, nothing uploaded</li>
-        <li>Sources cited on every page</li>
-        <li>Free core · optional $9.99 Pro</li>
+      <ul class="proof">
+        <li><b>215 KB → 14 KB</b><span>one photo, −93% — measured, not claimed</span></li>
+        <li><b>0 bytes</b><span>uploaded by any tool on this site</span></li>
+        <li><b>19</b><span>checks that decide if AI can quote you</span></li>
+        <li><b>$0</b><span>no signup, no daily limit</span></li>
       </ul>
     </div>
   </section>
@@ -182,7 +181,7 @@
   <section class="section" id="tools">
     <div class="wrap">
       <div class="section-head">
-        <h2>The lab so far</h2>
+        <h2>Five tools, five bills you stop paying</h2>
         <p>Each tool is its own page under this domain, because each one is used by a different person on a different day.</p>
       </div>
 
@@ -191,7 +190,7 @@
         <article class="tool">
           <span class="kicker">AI search</span>
           <h3><a href="https://schema.starlightweblab.com/">AI Search &amp; JSON-LD Schema Generator</a></h3>
-          <p>Writes the structured data that lets a search engine or an AI assistant read a product page, then checks whether the page has the plain-text facts to be quoted.</p>
+          <p><strong class="pain">Your competitor gets quoted. Your page doesn’t.</strong> An answer engine can only repeat what is written as text, and Product plus FAQ schema is how a machine confirms it. Write the JSON-LD, then score the page against the ten signals that decide whether it is quotable at all.</p>
           <ul>
             <li>Product + Offer and FAQPage JSON-LD</li>
             <li>10-point AI-search readiness check</li>
@@ -206,7 +205,7 @@
         <article class="tool">
           <span class="kicker">LTL freight</span>
           <h3><a href="https://ltl.starlightweblab.com/">LTL Freight Class &amp; Density Calculator</a></h3>
-          <p>Turns pallet dimensions and weight into density, then maps that density to the NMFC 13-subprovision class scale in force since 19 July 2025 — the figure a carrier quotes from.</p>
+          <p><strong class="pain">Guess the class at the dock and the reclass bill arrives a month later.</strong> Enter the dimensions and weight of every handling unit: density in pcf, the NMFC 13-subprovision class on the scale in force since 19 July 2025, and a printable worksheet to keep with the BOL.</p>
           <ul>
             <li>Density in pcf and the matching class</li>
             <li>Printable BOL density worksheet</li>
@@ -221,7 +220,7 @@
         <article class="tool">
           <span class="kicker">US imports</span>
           <h3><a href="https://tariff.starlightweblab.com/">US Import Tariff &amp; Landed Cost Calculator</a></h3>
-          <p>Builds the whole duty stack for one unit — MFN, Section 301, Section 232, MPF and HMF — and shows what is left of the margin after the ocean freight.</p>
+          <p><strong class="pain">The duty you did not price into the unit is your margin.</strong> Stack MFN, Section 301, Section 232, MPF and HMF the way an entry is liquidated, then see the landed cost of one unit and the retail price that keeps you whole.</p>
           <ul>
             <li>Landed cost per unit, with margin and break-even</li>
             <li>Chapter-level Section 301 rates</li>
@@ -236,7 +235,7 @@
         <article class="tool">
           <span class="kicker">Images</span>
           <h3><a href="image-local/">Image Local — resize, convert and strip EXIF</a></h3>
-          <p>Turns a folder of photos into WebP, JPEG or PNG at the size a page actually needs, and drops the GPS, camera and timestamp data on the way out — inside the tab, not on a server.</p>
+          <p><strong class="pain">Every phone photo remembers where it was taken.</strong> Publish one through a converter that uploads it and your listing carries those coordinates too. Drop a folder here instead: WebP, JPEG or PNG at the size the page needs, with GPS, camera and timestamp removed inside the tab.</p>
           <ul>
             <li>Batch convert and resize, no daily limit</li>
             <li>EXIF, GPS and XMP removed on every output</li>
@@ -255,8 +254,8 @@
   <section class="section" id="pdf-local">
     <div class="wrap">
       <div class="section-head">
-        <h2>Not a calculator: PDF Local</h2>
-        <p>The other half of the same job — the PDFs that arrive between the quotes, and what happens when a tool asks you to upload them.</p>
+        <h2>The PDFs nobody should be uploading</h2>
+        <p>A signed contract, a passport scan, a supplier invoice. The moment a “free PDF merge” site asks you to upload one, a copy exists on a server you will never see. PDF Local does the same job with nothing leaving the tab.</p>
       </div>
       <div class="split">
         <div class="prose">
@@ -318,7 +317,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Free until it is not</h2>
-        <p>The three tools stay free and have no paid tier. The written material is separate, optional, and priced here so nobody has to hunt for a number.</p>
+        <p>The three calculators stay free and have no paid tier. The written material is separate, optional, and priced here so nobody has to hunt for a number.</p>
       </div>
       <div class="ladder">
         <article class="rung">
@@ -405,8 +404,8 @@
   <div class="wrap">
     <div class="footer-top">
       <p class="footer-brand">
-        <strong>Starlight Web Lab</strong> — free tools for freight class, US import landed cost,
-        AI-search structured data and local image conversion.
+        <strong>Starlight Web Lab</strong> — five free tools for freight class, US import landed cost,
+        AI-search structured data, and files that never leave your computer.
         <span class="fine">Static pages, no account, no tracking, nothing uploaded.</span>
       </p>
       <nav class="footer-links" aria-label="Footer">
