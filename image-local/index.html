@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Local — resize, convert and strip EXIF without uploading</title>
+<meta name="description" content="Batch-resize images, convert to WebP, JPEG or PNG and remove EXIF, GPS and camera metadata — all inside your browser tab. No upload, no signup, no daily limit. Free, with an optional $9.99 lifetime Pro.">
+<link rel="canonical" href="https://starlightweblab.com/image-local/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0B1E3A">
+<meta name="author" content="Starlight Web Lab">
+<meta name="impact-site-verification" value="606f5f28-8494-4f7e-98cb-6f15bf0e3378">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starlight Web Lab">
+<meta property="og:title" content="Image Local — resize, convert and strip EXIF in your browser">
+<meta property="og:description" content="Drop images, get WebP/JPEG/PNG at the size you need with the GPS and camera metadata gone. 100% local: nothing is uploaded, there is no daily limit.">
+<meta property="og:url" content="https://starlightweblab.com/image-local/">
+<meta property="og:image" content="https://starlightweblab.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Image Local — a browser-only image converter and resizer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Image Local — images resized and cleaned on your own computer">
+<meta name="twitter:description" content="Batch convert, resize and strip EXIF. No upload, no account, no daily limit.">
+<meta name="twitter:image" content="https://starlightweblab.com/og-image.png">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="image-local.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://starlightweblab.com/image-local/#app",
+      "name": "Image Local",
+      "url": "https://starlightweblab.com/image-local/",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "Image converter",
+      "operatingSystem": "Any (runs in a web browser)",
+      "isAccessibleForFree": true,
+      "browserRequirements": "Requires JavaScript and the Canvas API",
+      "description": "A browser-only image tool that converts between WebP, JPEG and PNG, resizes by width, height, longest side or percent, and removes EXIF, GPS and camera metadata. The files are read and rewritten inside the tab, so nothing is uploaded.",
+      "featureList": [
+        "Batch convert to WebP, JPEG or PNG, or keep the original format",
+        "Resize by width, height, longest side, percent or platform preset",
+        "Remove EXIF, GPS, camera and XMP metadata on every output",
+        "ZIP download of the whole batch (Pro)",
+        "Platform presets and a text watermark (Pro)",
+        "No upload, no account, no daily limit, no analytics"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "The tool is free in the browser. A lifetime Pro licence is $9.99, one time, bought on Gumroad."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Starlight Web Lab",
+        "url": "https://starlightweblab.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://starlightweblab.com/image-local/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my images uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Each file is decoded into the browser tab, drawn onto a canvas and encoded again there. There is no server that receives it, no account and no analytics. The only network request the page can make is the licence check when someone presses Activate on a Pro key, and that sends the key and the product id, never an image."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does converting remove EXIF and GPS data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every output is written from the pixels of a fresh canvas, so EXIF, GPS coordinates, camera model, timestamps and XMP blocks are not carried over. The original file is not modified: the cleaned copy is a new download."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a daily limit or a file-size upload cap?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No daily limit, because there is no server counting. The practical cap is the device: one image up to 12,000 pixels on a side or 80 megapixels, and as many files per batch as the tab's memory holds. A desktop browser with 8 GB of memory handles a few hundred phone photos in one run."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does Pro add for $9.99?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A one-click ZIP of the whole batch, the platform presets (Shopify, Etsy, blog hero, social card, Instagram post and story, email inline), custom presets saved in this browser, and a text watermark on every image. Convert, resize, metadata removal and individual downloads stay free, with no trial and nothing that expires."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../">
+      <img class="brand-mark" src="../favicon.svg" alt="" width="28" height="28">
+      <span>Starlight Web Lab<small>free tools</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#tools">Tools</a>
+      <a href="#app">Open the tool</a>
+      <a href="#pro" class="hide-sm">Pro</a>
+      <a href="#how" class="hide-sm">How it works</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Image Local · runs in this tab</span>
+      <h1>Resize, convert and clean your images without handing them to a website.</h1>
+      <p class="lede"><strong>No server upload — 100% local processing on your device.</strong>
+        Drop a folder of photos, choose WebP, JPEG or PNG, set the size, and every copy comes back with
+        its EXIF, GPS and camera metadata gone. No account, no queue, no daily limit.</p>
+      <p class="lede" lang="ko"><strong>서버 업로드 없음 — 100% 기기 내 로컬 처리.</strong>
+        사진을 끌어다 놓고 형식·크기를 고르면, EXIF·GPS·카메라 정보를 지운 사본이 이 브라우저 안에서 나옵니다.
+        계정도, 대기열도, 하루 제한도 없습니다.</p>
+      <ul class="hero-facts">
+        <li>WebP · JPEG · PNG</li>
+        <li>EXIF / GPS removed</li>
+        <li>No daily limit</li>
+        <li>Free · Pro $9.99 once</li>
+      </ul>
+      <p class="avail-note">
+        Files never leave the tab. If a page like this asks you to upload first, it is keeping a copy.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="app">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The tool</h2>
+        <p>Everything below happens on this computer. Close the tab and the working copies are gone from memory.</p>
+      </div>
+
+      <div class="il-app">
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" multiple>
+          <div class="dropzone-mark" aria-hidden="true">🖼</div>
+          <h2>Drop images here</h2>
+          <p>JPEG, PNG, WebP, GIF, AVIF or BMP. As many as you like, in one go. Nothing is uploaded —
+            the drop zone reads the files from your disk into this tab only.</p>
+          <div class="dropzone-actions">
+            <button type="button" class="il-btn primary" id="pickBtn">Choose images</button>
+            <button type="button" class="il-btn ghost" id="clearBtn" disabled>Clear list</button>
+          </div>
+        </div>
+
+        <div class="il-grid">
+
+          <div class="il-panel">
+            <div class="il-panel-head">
+              <h3>Files</h3>
+              <div class="file-actions">
+                <button type="button" class="il-btn small" id="convertBtn" disabled>Re-apply settings</button>
+                <button type="button" class="il-btn small primary" id="zipBtn" disabled>
+                  Download all (ZIP) <span class="lock" id="zipLock">🔒</span>
+                </button>
+              </div>
+            </div>
+            <div class="summary" id="summary" hidden>
+              <span><b id="sumCount">0</b> files</span>
+              <span>in <b id="sumIn">—</b></span>
+              <span>out <b id="sumOut">—</b></span>
+              <span id="sumSaveWrap">saved <b id="sumSave">—</b></span>
+              <span id="sumState"></span>
+            </div>
+            <ul class="file-list" id="fileList"></ul>
+            <div class="empty" id="emptyState">No images yet. Drop some above — the list fills in as each one is converted.</div>
+          </div>
+
+          <aside class="il-panel">
+            <div class="il-panel-head">
+              <h3>Settings</h3>
+              <span class="badge-pro" id="proBadge" hidden>Pro</span>
+            </div>
+            <div class="il-body">
+
+              <div class="setting pro-field" id="presetField">
+                <label for="preset">Platform preset</label>
+                <select id="preset">
+                  <option value="">None — set size by hand</option>
+                </select>
+                <span class="pro-tag" id="presetTag">PRO</span>
+                <p class="hint" id="presetHint">Shopify, Etsy, blog hero, social card, Instagram and email sizes, applied in one choice.</p>
+                <div class="row-2" style="margin-top:6px">
+                  <input type="text" id="presetName" maxlength="40" placeholder="Save current as…" disabled aria-label="Custom preset name">
+                  <button type="button" class="il-btn small" id="savePresetBtn" disabled>Save preset</button>
+                </div>
+                <button type="button" class="il-btn small ghost" id="deletePresetBtn" hidden>Delete this preset</button>
+              </div>
+
+              <div class="setting">
+                <label for="format">Output format</label>
+                <select id="format">
+                  <option value="webp">WebP — smallest files</option>
+                  <option value="jpeg">JPEG — every app accepts it</option>
+                  <option value="png">PNG — keeps transparency, large</option>
+                  <option value="keep">Keep the original format</option>
+                </select>
+              </div>
+
+              <div class="setting">
+                <label for="quality">Quality</label>
+                <div class="range-row">
+                  <input type="range" id="quality" min="40" max="100" step="1" value="82">
+                  <output id="qualityOut">82</output>
+                </div>
+                <p class="hint">WebP and JPEG only. PNG is lossless and ignores this.</p>
+              </div>
+
+              <div class="setting">
+                <label for="resizeMode">Resize</label>
+                <select id="resizeMode">
+                  <option value="none">No resize — keep pixel size</option>
+                  <option value="longest">Longest side</option>
+                  <option value="width">Width</option>
+                  <option value="height">Height</option>
+                  <option value="percent">Percent of original</option>
+                </select>
+              </div>
+
+              <div class="setting row-2" id="resizeValueWrap" hidden>
+                <div>
+                  <label for="resizeValue" id="resizeValueLabel">Pixels</label>
+                  <input type="number" id="resizeValue" min="1" step="1" value="1600" inputmode="numeric">
+                </div>
+                <div>
+                  <span class="label">Never upscale</span>
+                  <label class="check"><input type="checkbox" id="noUpscale" checked> keep smaller files</label>
+                </div>
+              </div>
+
+              <div class="setting pro-field" id="watermarkField">
+                <label for="watermark">Watermark text</label>
+                <input type="text" id="watermark" maxlength="60" placeholder="DRAFT · yourshop.com" disabled>
+                <span class="pro-tag" id="watermarkTag">PRO</span>
+                <div class="row-2" style="margin-top:8px">
+                  <select id="watermarkPos" disabled>
+                    <option value="bottom-right">Bottom right</option>
+                    <option value="bottom-left">Bottom left</option>
+                    <option value="top-right">Top right</option>
+                    <option value="top-left">Top left</option>
+                    <option value="center">Centre</option>
+                    <option value="tiled">Tiled across the image</option>
+                  </select>
+                  <span></span>
+                </div>
+              </div>
+
+              <div class="setting">
+                <span class="label">Metadata</span>
+                <p class="hint"><strong>EXIF, GPS, camera and XMP are always removed.</strong> Every output is
+                  written from the pixels of a fresh canvas, so the cleaned copy cannot carry the original's
+                  metadata — there is no toggle to forget.</p>
+              </div>
+
+              <p class="hint" id="runHint">Settings apply to every file in the list, and changing one re-converts the batch.</p>
+            </div>
+          </aside>
+
+        </div>
+
+        <p class="price-line">
+          <span><b>Free</b> — convert, resize, strip metadata, download one by one, unlimited files.</span>
+          <span><b>Pro $9.99 once</b> — ZIP for the whole batch, platform presets, custom presets, watermark.</span>
+          <a href="#pro">Compare free and Pro →</a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Why “local” is the whole point</h2>
+        <p>A photo carries more than the picture: where it was taken, which phone took it, and when. A converter that uploads it gets all of that too.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>The file never leaves the tab</h3>
+          <p>Reading, resizing and re-encoding happen in the browser. Closing the tab discards the working copies from memory, and there is no queue on a server to delete later.</p>
+        </div>
+        <div class="principle">
+          <h3>Metadata is dropped, not hidden</h3>
+          <p>EXIF, GPS coordinates, the camera model, timestamps and XMP are not copied into the output. A fresh canvas is encoded from pixels alone, so the new file has no metadata block to leak.</p>
+        </div>
+        <div class="principle">
+          <h3>One network request, and only if you buy Pro</h3>
+          <p>Pressing <em>Activate</em> on a key checks it with Gumroad. Gumroad receives the key and the product id — never an image. A checked key works offline for a year.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What it does, in one pass</h2>
+        <p>The three jobs that otherwise mean an upload, a wait, a download link and a daily quota.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>Convert</h3>
+          <p>WebP for the web, JPEG for everything, PNG when transparency matters — or keep the original format and only resize. The same batch can mix formats; each file gets the extension it deserves.</p>
+        </div>
+        <div class="principle">
+          <h3>Resize</h3>
+          <p>By width, height, longest side or percent, with “never upscale” on by default so a small photo is not stretched into a blurry large one. Pro adds the size each platform actually asks for.</p>
+        </div>
+        <div class="principle">
+          <h3>Clean</h3>
+          <p>Every output loses EXIF, GPS and camera fields, and the original file on disk is untouched. What you post is the cleaned copy; the photo you keep still has its data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Free, with one paid switch</h2>
+        <p>Convert, resize, strip metadata and download images one at a time — free, unlimited, with no trial clock. Pro is for the day you have forty of them.</p>
+      </div>
+
+      <div class="split">
+        <div class="prose">
+          <table class="vs-table">
+            <thead>
+              <tr><th scope="col">What</th><th scope="col">Free</th><th scope="col">Pro · $9.99 once</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Convert WebP / JPEG / PNG</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Resize by width, height, longest side, percent</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">EXIF, GPS and camera metadata removed</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Files per batch / per day</th><td>No limit</td><td>No limit</td></tr>
+              <tr><th scope="row">Download one image at a time</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Download the whole batch as one ZIP</th><td>—</td><td>Yes</td></tr>
+              <tr><th scope="row">Platform presets (Shopify, Etsy, blog, social, Instagram)</th><td>—</td><td>Yes</td></tr>
+              <tr><th scope="row">Custom presets saved in this browser</th><td>—</td><td>Yes</td></tr>
+              <tr><th scope="row">Text watermark on every image</th><td>—</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin-top:26px">Why $9.99, once</h3>
+          <p>For a year that is about <strong>3 cents a day</strong>, paid once, with nothing to renew and nothing to cancel. The subscription converters cost that much per month, and most of them still want the file uploaded first and stop you after a handful of images.</p>
+
+          <h3>What waiting costs</h3>
+          <p>A photo posted with its GPS tag tells anyone who saves it where the picture was taken. A listing with a 6 MB photo loses the shopper on mobile before the price loads. Both are fixed by the same pass you were going to run anyway — the only difference is whether it happens in your tab or on someone else's server.</p>
+
+          <h3>Limits, stated up front</h3>
+          <ul>
+            <li>One image up to 12,000 px on a side or 80 megapixels; a bigger one is refused with the reason, not silently shrunk.</li>
+            <li>Colour profiles are converted to sRGB, because that is what the browser's canvas draws in.</li>
+            <li>Animated GIF or WebP is flattened to its first frame.</li>
+            <li>The licence is a client-side check: it keeps an honest buyer honest, not a determined one.</li>
+          </ul>
+        </div>
+
+        <aside class="card-panel">
+          <div class="license-box" id="licenseBox">
+            <h4>Pro licence</h4>
+            <p id="licenseCopy">Paste the key from your Gumroad receipt. It is checked once with Gumroad and kept in this browser only.</p>
+            <div class="license-row" id="licenseRow">
+              <input type="text" id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" spellcheck="false" aria-label="Pro licence key">
+              <button type="button" class="il-btn primary small" id="activateBtn">Activate</button>
+            </div>
+            <div class="license-msg" id="licenseMsg" role="status"></div>
+            <div class="pro-active" id="proActive" hidden>
+              <span>Pro is active in this browser.</span>
+              <button type="button" class="il-btn small ghost" id="deactivateBtn">Remove key</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:14px">
+            No key yet? <a href="https://starlightseolab.gumroad.com/l/image-local-pro" rel="noopener">Get Image Local Pro — $9.99, lifetime →</a>
+          </p>
+          <p class="hint" style="margin-top:8px">30-day refund, straight from the receipt. Questions: <a href="mailto:hello@starlightweblab.com?subject=Image%20Local">hello@starlightweblab.com</a>.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Questions people ask before the first drop</h2>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>Are my images uploaded anywhere?</h3>
+          <p>No. Each file is read into this tab, drawn onto a canvas and encoded there. There is no server to receive it, no account and no analytics. The only network request is the licence check, and only when you press Activate.</p>
+        </div>
+        <div class="principle">
+          <h3>Does converting really remove the GPS?</h3>
+          <p>Yes. The output is written from pixels of a fresh canvas, so EXIF, GPS, camera model, timestamps and XMP are not carried over. Your original file is not modified — the cleaned copy is a new download.</p>
+        </div>
+        <div class="principle">
+          <h3>How many images can I do at once?</h3>
+          <p>There is no daily limit and no upload cap. The limit is this machine: one image up to 12,000 px a side or 80 MP, and as many files as the tab's memory holds. A desktop browser handles a few hundred phone photos in one run.</p>
+        </div>
+        <div class="principle">
+          <h3>Will a WebP open in the apps my clients use?</h3>
+          <p>All current browsers open WebP, and Shopify, Etsy, WordPress and email clients accept JPEG everywhere. If a destination is older than 2020, choose JPEG — that is why the format menu has both.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-brand">
+        <strong>Starlight Web Lab</strong> — free calculators for freight class, US import landed cost and
+        AI-search structured data, plus PDF Local and Image Local.
+        <span class="fine">Static pages, no account, no tracking, nothing uploaded.</span>
+      </p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../#tools">Tools</a>
+        <a href="https://starlightseolab.gumroad.com/l/image-local-pro" rel="noopener">Image Local Pro</a>
+        <a href="../pdf-local/">PDF Local</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </nav>
+    </div>
+    <p class="footer-note">
+      © 2026 Starlight Web Lab. Some links on this site may be affiliate links: if you buy through one we may
+      earn a commission, and it never changes the price you pay.
+    </p>
+  </div>
+</footer>
+
+<script src="vendor/fflate.min.js"></script>
+<script src="core.js"></script>
+<script src="license.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

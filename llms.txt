@@ -1,14 +1,15 @@
 # Starlight Web Lab
 
-> Starlight Web Lab publishes three free, browser-only calculators for the people who quote the numbers: LTL freight class from density, US import landed cost from the tariff stack, and JSON-LD structured data for AI search. Every tool is a static page with no account, no upload and no paid tier.
+> Starlight Web Lab publishes four free, browser-only tools for the people who quote the numbers and handle other people's files: LTL freight class from density, US import landed cost from the tariff stack, JSON-LD structured data for AI search, and an image converter that resizes and strips EXIF without uploading. Every tool is a static page with no account and no upload; two of them carry an optional $9.99 lifetime Pro.
 
-Starlight Web Lab is the free-tools side of Starlight SEO Lab, an independent search and AI-visibility practice run by Chanbyeol Son in Incheon, South Korea. Each tool lives on its own subdomain because each one answers a different question for a different person. Paid audits and copy rewrites exist separately and are never required to use a calculator.
+Starlight Web Lab is the free-tools side of Starlight SEO Lab, an independent search and AI-visibility practice run by Chanbyeol Son in Incheon, South Korea. Each tool answers a different question for a different person: the three calculators live on their own subdomains, and the two file tools are pages under the main domain. Paid audits and copy rewrites exist separately and are never required to use a tool.
 
 ## Tools
 
 - [AI Search & JSON-LD Schema Generator](https://schema.starlightweblab.com/): Builds Product + Offer and FAQPage JSON-LD, then scores a page against 10 AI-search readiness signals. The site also hosts a Google/AI snippet previewer, an llms.txt generator and validator, an AI-crawler robots.txt generator and checker (19 crawlers), and a JSON-LD schema validator, plus five guides.
 - [LTL Freight Class & Density Calculator](https://ltl.starlightweblab.com/): Converts pallet dimensions and weight into density in pcf and the matching class on the NMFC 13-subprovision density scale effective 19 July 2025, with a printable BOL density worksheet, a 13-band explorer and a cubic-feet converter.
 - [US Import Tariff & Landed Cost Calculator](https://tariff.starlightweblab.com/): Adds MFN duty, Section 301 and Section 232 tariffs, MPF and HMF into a landed cost per unit, with margin, break-even and an air-versus-ocean comparison.
+- [Image Local](https://starlightweblab.com/image-local/): Batch-converts images to WebP, JPEG or PNG, resizes by width, height, longest side, percent or platform preset, and removes EXIF, GPS, camera and XMP metadata. No server upload — 100% local processing in the browser tab, with no daily limit. Free, with an optional $9.99 lifetime Pro (one ZIP of the batch, platform and saved presets, text watermark). The only network request is the Pro licence check with Gumroad, and it carries the key, never an image.
 
 ## Beyond calculators
 
@@ -17,13 +18,14 @@ Starlight Web Lab is the free-tools side of Starlight SEO Lab, an independent se
 ## About
 
 - [About and contact](https://starlightweblab.com/): Who runs the lab, what the tools are built on, and how to send a correction.
-- [Privacy](https://starlightweblab.com/privacy.html): No cookies, no analytics, no accounts; calculator inputs stay in the browser.
+- [Privacy](https://starlightweblab.com/privacy.html): No cookies, no analytics, no accounts; tool inputs and dropped files stay in the browser.
 - [PDF Local privacy policy](https://starlightweblab.com/pdf-local/privacy.html): What the PDF Local extension stores, in English and Korean.
 
 ## Paid material (separate from the tools)
 
 - [The 19-point AI search audit — free](https://starlightseolab.gumroad.com/l/ai-search-checklist): 19 checks (12 P1, 7 P2), the pass criteria, how to verify each one free, and a one-line fix for each critical row. 3-page PDF plus CSV, about 30 minutes per page, no account and no email required.
 - [Shopify & AI Search Conversion Pack — $19](https://starlightseolab.gumroad.com/l/shopify-ai-search-pack): 30 product copy frameworks with worked examples, six JSON-LD templates plus one filled example, robots.txt and llms.txt files, and the same audit with every fix written out. One time, 30-day refund, no subscription.
+- [Image Local Pro — $9.99 lifetime](https://starlightseolab.gumroad.com/l/image-local-pro): One licence key that unlocks the ZIP export, platform presets, saved custom presets and the watermark in Image Local. One payment, no renewal, 30-day refund.
 
 ## Optional
 

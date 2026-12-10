@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image Local — unit tests</title>
+<style>
+  body { font: 14px/1.5 ui-monospace, monospace; background: #061122; color: #E8F0F8; margin: 0; padding: 24px; }
+  h1 { font-size: 16px; }
+  ol { padding-left: 22px; }
+  li.pass::marker { color: #35DACB; }
+  li.fail { color: #ffb3a7; }
+  .summary { margin-top: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Image Local — core.js unit tests</h1>
+<p id="count">running…</p>
+<ol id="out"></ol>
+<p class="summary" id="summary"></p>
+
+<script src="../core.js"></script>
+<script>
+(function () {
+  const c = window.IL.core;
+  const results = [];
+  const out = document.getElementById("out");
+
+  function show(v) {
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+
+  function eq(name, actual, expected) {
+    const a = show(actual);
+    const e = show(expected);
+    const pass = a === e;
+    results.push({ name: name, pass: pass, actual: a, expected: e });
+    const li = document.createElement("li");
+    li.className = pass ? "pass" : "fail";
+    li.textContent = (pass ? "PASS " : "FAIL ") + name + (pass ? "" : "  got " + a + " want " + e);
+    out.appendChild(li);
+  }
+
+  function close(name, actual, expected, tolerance) {
+    const pass = Math.abs(actual - expected) <= (tolerance || 0.001);
+    results.push({ name: name, pass: pass, actual: actual, expected: expected });
+    const li = document.createElement("li");
+    li.className = pass ? "pass" : "fail";
+    li.textContent = (pass ? "PASS " : "FAIL ") + name + (pass ? "" : "  got " + actual + " want " + expected);
+    out.appendChild(li);
+  }
+
+  /* ---- formatBytes ---- */
+  eq("formatBytes 0", c.formatBytes(0), "0 B");
+  eq("formatBytes 1023", c.formatBytes(1023), "1023 B");
+  eq("formatBytes 1024", c.formatBytes(1024), "1.00 KB");
+  eq("formatBytes 1536", c.formatBytes(1536), "1.50 KB");
+  eq("formatBytes 1048576", c.formatBytes(1048576), "1.00 MB");
+  eq("formatBytes 150000000", c.formatBytes(150000000), "143 MB");
+  eq("formatBytes NaN", c.formatBytes("x"), "—");
+
+  /* ---- percentSaved ---- */
+  eq("percentSaved 1000→400", c.percentSaved(1000, 400), 60);
+  eq("percentSaved same", c.percentSaved(1000, 1000), 0);
+  eq("percentSaved bigger", c.percentSaved(1000, 1500), -50);
+  eq("percentSaved zero source", c.percentSaved(0, 10), null);
+
+  /* ---- names ---- */
+  eq("baseName spaces and case", c.baseName("Holiday 01.JPG"), "holiday-01");
+  eq("baseName Korean", c.baseName("사진 테스트.jpg"), "사진-테스트");
+  eq("baseName path", c.baseName("../../etc/passwd"), "passwd");
+  eq("baseName symbols", c.baseName("***.png"), "image");
+  eq("outName webp", c.outName("Holiday 01.JPG", "webp"), "holiday-01.webp");
+  eq("outName keep png", c.outName("logo.PNG", "keep", "image/png"), "logo.png");
+  eq("outName keep unknown", c.outName("shot.heic", "keep", "image/heic"), "shot.heic");
+  eq("outName no original ext", c.outName("shot", "jpeg", "image/jpeg"), "shot.jpg");
+  eq("outName suffix", c.outName("a.png", "webp", "image/png", "pro"), "a-pro.webp");
+  eq("extFor keep by type", c.extFor("keep", "", "image/webp"), "webp");
+  eq("mimeOf keep", c.mimeOf("keep", "image/avif"), "image/avif");
+  eq("mimeOf jpeg", c.mimeOf("jpeg", "image/png"), "image/jpeg");
+
+  /* ---- quality ---- */
+  close("quality 82", c.qualityValue(82), 0.82);
+  close("quality 0.82", c.qualityValue(0.82), 0.82);
+  close("quality junk", c.qualityValue("abc"), 0.82);
+  close("quality floor", c.qualityValue(5), 0.2);
+  close("quality ceiling", c.qualityValue(500), 1);
+
+  /* ---- box fit ---- */
+  const contain = c.boxFit(1600, 1200, 2048, 2048, "contain");
+  eq("boxFit contain width", contain.width, 2048);
+  eq("boxFit contain height", contain.height, 1536);
+  const cover = c.boxFit(1600, 1200, 2048, 2048, "cover");
+  eq("boxFit cover width", cover.width, 2731);
+  eq("boxFit cover height", cover.height, 2048);
+  const stretch = c.boxFit(1600, 1200, 1000, 1000, "stretch");
+  eq("boxFit stretch", [stretch.width, stretch.height], [1000, 1000]);
+
+  /* ---- resize ---- */
+  eq("resize width", c.resizeTarget(4000, 1000, { mode: "width", value: 2000 }), { width: 2000, height: 500, scale: 0.5 });
+  eq("resize height", c.resizeTarget(4000, 1000, { mode: "height", value: 250 }), { width: 1000, height: 250, scale: 0.25 });
+  eq("resize longest", c.resizeTarget(4000, 1000, { mode: "longest", value: 500 }), { width: 500, height: 125, scale: 0.125 });
+  eq("resize percent", c.resizeTarget(2000, 1600, { mode: "percent", value: 50 }), { width: 1000, height: 800, scale: 0.5 });
+  eq("resize none", c.resizeTarget(1234, 567, { mode: "none" }), { width: 1234, height: 567, scale: 1 });
+  eq("no upscale guards percent", c.resizeTarget(500, 400, { mode: "percent", value: 200 }), { width: 500, height: 400, scale: 1 });
+  eq("upscale allowed", c.resizeTarget(500, 400, { mode: "percent", value: 200, noUpscale: false }), { width: 1000, height: 800, scale: 2 });
+  eq("resize box no upscale", c.resizeTarget(4000, 1000, { mode: "box", boxW: 2048, boxH: 2048, fit: "contain" }), { width: 2048, height: 512, scale: 0.512 });
+  eq("resize box cover", c.resizeTarget(1600, 1200, { mode: "box", boxW: 1080, boxH: 1080, fit: "cover", noUpscale: false }), { width: 1440, height: 1080, scale: 0.9 });
+  eq("resize bad value falls back", c.resizeTarget(800, 600, { mode: "width", value: "" }), { width: 800, height: 600, scale: 1 });
+
+  /* ---- limits ---- */
+  eq("too large dimension", c.isTooLarge(13000, 100), true);
+  eq("too large pixels", c.isTooLarge(10000, 9000), true);
+  eq("fine 12 MP", c.isTooLarge(4000, 3000), false);
+
+  /* ---- presets ---- */
+  eq("preset count", c.presetList().length, 7);
+  const shopify = c.presetById("shopify");
+  eq("shopify box", [shopify.boxW, shopify.boxH, shopify.format, shopify.quality], [2048, 2048, "webp", 82]);
+  eq("preset unknown", c.presetById("nope"), null);
+  eq("preset list is a copy", c.presetList() !== c.PRESETS, true);
+
+  /* ---- watermark ---- */
+  const br = c.watermarkLayout(1000, 500, "bottom-right");
+  eq("watermark bottom-right align", [br.align, br.baseline], ["right", "alphabetic"]);
+  const tl = c.watermarkLayout(1000, 500, "top-left");
+  eq("watermark top-left align", [tl.align, tl.baseline], ["left", "top"]);
+  eq("watermark centre", [c.watermarkLayout(1000, 500, "center").align, c.watermarkLayout(1000, 500, "center").baseline], ["center", "middle"]);
+  eq("watermark tiled flag", c.watermarkLayout(1000, 500, "tiled").tiled, true);
+  eq("watermark default position", c.watermarkLayout(1000, 500, "bogus").align, "right");
+
+  /* ---- unique names ---- */
+  eq("unique names", c.uniqueNames([{ name: "a.jpg" }, { name: "a.jpg" }, { name: "a.jpg" }, { name: "b.jpg" }]),
+     ["a.jpg", "a-1.jpg", "a-2.jpg", "b.jpg"]);
+  eq("unique names different ext", c.uniqueNames([{ name: "a.webp" }, { name: "a.webp" }]), ["a.webp", "a-1.webp"]);
+
+  const failed = results.filter(function (r) { return !r.pass; });
+  document.getElementById("count").textContent = results.length + " assertions · " + failed.length + " failed";
+  document.getElementById("summary").textContent =
+    failed.length ? "FAILURES: " + failed.map(function (f) { return f.name; }).join(", ") : "ALL PASS";
+  document.getElementById("summary").style.color = failed.length ? "#ffb3a7" : "#7FE9DE";
+  window.__unitResults = { total: results.length, failed: failed.length, results: results };
+})();
+</script>
+</body>
+</html>

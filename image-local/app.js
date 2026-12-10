@@ -1,0 +1,699 @@
+/* Image Local — the page wiring.
+ *
+ * One queue, one worker: each file is decoded, drawn, encoded and released
+ * before the next starts, so a 300-photo batch never holds 300 bitmaps.
+ * Changing a setting bumps the batch version and re-queues everything. */
+(function () {
+  "use strict";
+
+  const core = window.IL.core;
+  const license = window.IL.license;
+
+  const $ = function (id) {
+    return document.getElementById(id);
+  };
+
+  const el = {
+    dropzone: $("dropzone"),
+    fileInput: $("fileInput"),
+    pickBtn: $("pickBtn"),
+    clearBtn: $("clearBtn"),
+    convertBtn: $("convertBtn"),
+    zipBtn: $("zipBtn"),
+    zipLock: $("zipLock"),
+    fileList: $("fileList"),
+    emptyState: $("emptyState"),
+    summary: $("summary"),
+    sumCount: $("sumCount"),
+    sumIn: $("sumIn"),
+    sumOut: $("sumOut"),
+    sumSave: $("sumSave"),
+    sumSaveWrap: $("sumSaveWrap"),
+    sumState: $("sumState"),
+    preset: $("preset"),
+    presetField: $("presetField"),
+    presetTag: $("presetTag"),
+    presetHint: $("presetHint"),
+    presetName: $("presetName"),
+    savePresetBtn: $("savePresetBtn"),
+    deletePresetBtn: $("deletePresetBtn"),
+    format: $("format"),
+    quality: $("quality"),
+    qualityOut: $("qualityOut"),
+    resizeMode: $("resizeMode"),
+    resizeValueWrap: $("resizeValueWrap"),
+    resizeValue: $("resizeValue"),
+    resizeValueLabel: $("resizeValueLabel"),
+    noUpscale: $("noUpscale"),
+    watermark: $("watermark"),
+    watermarkPos: $("watermarkPos"),
+    watermarkField: $("watermarkField"),
+    watermarkTag: $("watermarkTag"),
+    proBadge: $("proBadge"),
+    runHint: $("runHint"),
+    licenseInput: $("licenseInput"),
+    activateBtn: $("activateBtn"),
+    licenseMsg: $("licenseMsg"),
+    licenseRow: $("licenseRow"),
+    licenseCopy: $("licenseCopy"),
+    proActive: $("proActive"),
+    deactivateBtn: $("deactivateBtn"),
+  };
+
+  const CUSTOM_KEY = "imagelocal.presets";
+  const state = {
+    files: [],
+    version: 0,
+    queue: [],
+    working: false,
+    pro: license.isPro(),
+    customPresets: loadCustomPresets(),
+    reconvertTimer: null,
+  };
+
+  /* ---------------- custom presets ---------------- */
+
+  function loadCustomPresets() {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(CUSTOM_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter(function (p) {
+          if (!p || typeof p.id !== "string") return false;
+          if (p.resize && p.resize.mode) return true;
+          return p.boxW > 0 && p.boxH > 0;
+        })
+        .slice(0, 12);
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveCustomPresets() {
+    try {
+      window.localStorage.setItem(CUSTOM_KEY, JSON.stringify(state.customPresets));
+    } catch (err) {
+      /* private mode: presets last for the session only */
+    }
+  }
+
+  function allPresets() {
+    return core.presetList().concat(
+      state.customPresets.map(function (p) {
+        return Object.assign({}, p, { custom: true });
+      })
+    );
+  }
+
+  function fillPresetOptions(selected) {
+    const list = allPresets();
+    const keep = selected !== undefined ? selected : el.preset.value;
+    el.preset.innerHTML = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "None — set size by hand";
+    el.preset.appendChild(none);
+    const builtin = document.createElement("optgroup");
+    builtin.label = "Platform sizes";
+    list
+      .filter(function (p) {
+        return !p.custom;
+      })
+      .forEach(function (p) {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.label;
+        builtin.appendChild(opt);
+      });
+    el.preset.appendChild(builtin);
+    if (state.customPresets.length) {
+      const mine = document.createElement("optgroup");
+      mine.label = "My presets";
+      list
+        .filter(function (p) {
+          return p.custom;
+        })
+        .forEach(function (p) {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.textContent = p.label;
+          mine.appendChild(opt);
+        });
+      el.preset.appendChild(mine);
+    }
+    el.preset.value = keep && allPresets().some(function (p) { return p.id === keep; }) ? keep : "";
+  }
+
+  /* ---------------- settings ---------------- */
+
+  function activePreset() {
+    const id = el.preset.value;
+    if (!id) return null;
+    const list = allPresets();
+    for (let i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function presetResize(preset) {
+    if (!preset) return null;
+    if (preset.resize) return Object.assign({}, preset.resize);
+    return { mode: "box", boxW: preset.boxW, boxH: preset.boxH, fit: preset.fit || "contain" };
+  }
+
+  function currentSettings() {
+    const preset = activePreset();
+    const resize = preset
+      ? presetResize(preset)
+      : { mode: el.resizeMode.value, value: el.resizeValue.value };
+    return {
+      format: preset ? preset.format : el.format.value,
+      quality: preset ? preset.quality : Number(el.quality.value),
+      resize: resize,
+      noUpscale: el.noUpscale.checked,
+      watermark: state.pro ? el.watermark.value : "",
+      watermarkPosition: el.watermarkPos.value,
+      preset: preset ? preset.id : "",
+    };
+  }
+
+  function syncControlsToPreset() {
+    const preset = activePreset();
+    const manual = !preset;
+    el.format.disabled = !manual;
+    el.quality.disabled = !manual;
+    el.resizeMode.disabled = !manual;
+    el.resizeValue.disabled = !manual;
+    el.noUpscale.disabled = !manual;
+    el.resizeValueWrap.hidden = !manual || el.resizeMode.value === "none";
+    el.deletePresetBtn.hidden = !(preset && preset.custom);
+    if (preset) {
+      el.format.value = preset.format;
+      el.quality.value = preset.quality;
+      el.qualityOut.textContent = preset.quality;
+      el.presetHint.textContent =
+        preset.label + " — " + (preset.note || "saved in this browser") + (preset.fit === "cover" ? ", centre crop" : "");
+    } else {
+      el.presetHint.textContent =
+        "Shopify, Etsy, blog hero, social card, Instagram and email sizes, applied in one choice.";
+    }
+    const labels = { longest: "Longest side (px)", width: "Width (px)", height: "Height (px)", percent: "Percent (%)" };
+    el.resizeValueLabel.textContent = labels[el.resizeMode.value] || "Pixels";
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function fileRow(entry) {
+    const li = document.createElement("li");
+    li.className = "file-row";
+    li.dataset.id = entry.id;
+    li.innerHTML =
+      '<div class="thumb" aria-hidden="true"></div>' +
+      '<div class="file-main">' +
+      '<div class="file-name"></div>' +
+      '<div class="file-meta"></div>' +
+      "</div>" +
+      '<div class="file-actions">' +
+      '<span class="state"></span>' +
+      '<a class="il-btn small primary download" hidden>Download</a>' +
+      "</div>";
+    li.querySelector(".file-name").textContent = entry.file.name;
+    li.querySelector(".thumb").style.backgroundImage = entry.thumbUrl ? 'url("' + entry.thumbUrl + '")' : "";
+    entry.node = li;
+    entry.ui = {
+      meta: li.querySelector(".file-meta"),
+      state: li.querySelector(".state"),
+      download: li.querySelector(".download"),
+    };
+    entry.ui.download.addEventListener("click", function (ev) {
+      if (!entry.out || !entry.outUrl) ev.preventDefault();
+    });
+    return li;
+  }
+
+  function metaText(entry) {
+    if (entry.status === "error") {
+      return entry.error === "too-large"
+        ? "too large to process — max 12,000 px a side / 80 MP"
+        : "this file could not be read as an image";
+    }
+    if (!entry.out) {
+      return entry.srcW ? entry.srcW + " × " + entry.srcH + " px · " + core.formatBytes(entry.file.size) : core.formatBytes(entry.file.size);
+    }
+    return (
+      entry.srcW + " × " + entry.srcH +
+      " → " + entry.out.width + " × " + entry.out.height + " px · " +
+      core.formatBytes(entry.file.size) + " → " + core.formatBytes(entry.out.bytes)
+    );
+  }
+
+  function updateRow(entry) {
+    if (!entry.ui) return;
+    entry.ui.meta.textContent = metaText(entry);
+    if (entry.status === "ready" && entry.out) {
+      const saved = core.percentSaved(entry.file.size, entry.out.bytes);
+      if (saved !== null) {
+        const span = document.createElement("span");
+        span.className = saved >= 0 ? "save" : "warn";
+        span.textContent = saved >= 0 ? "−" + saved + "%" : "+" + Math.abs(saved) + "%";
+        span.title = "size change from the original file";
+        entry.ui.meta.appendChild(document.createTextNode(" "));
+        entry.ui.meta.appendChild(span);
+      }
+    }
+    const st = entry.ui.state;
+    st.className = "state";
+    if (entry.status === "queued") st.textContent = "queued";
+    else if (entry.status === "working") {
+      st.innerHTML = '<span class="spinner" aria-hidden="true"></span>working';
+    } else if (entry.status === "ready") {
+      st.className = "state ready";
+      st.textContent = Math.round(entry.out.ms || 0) + " ms";
+      entry.ui.download.hidden = false;
+      entry.ui.download.textContent = "Download";
+      entry.ui.download.href = entry.outUrl;
+      entry.ui.download.setAttribute("download", entry.out.name);
+    } else if (entry.status === "error") {
+      st.className = "state error";
+      st.textContent = "error";
+      entry.ui.download.hidden = true;
+    } else {
+      st.textContent = "—";
+      entry.ui.download.hidden = true;
+    }
+  }
+
+  function updateSummary() {
+    const ready = state.files.filter(function (f) {
+      return f.status === "ready";
+    });
+    const any = state.files.length > 0;
+    el.summary.hidden = !any;
+    el.emptyState.hidden = any;
+    el.sumCount.textContent = String(state.files.length);
+    let inBytes = 0;
+    let outBytes = 0;
+    ready.forEach(function (f) {
+      inBytes += f.file.size;
+      outBytes += f.out.bytes;
+    });
+    el.sumIn.textContent = core.formatBytes(inBytes);
+    el.sumOut.textContent = core.formatBytes(outBytes);
+    const saved = core.percentSaved(inBytes, outBytes);
+    if (saved === null) {
+      el.sumSave.textContent = "—";
+      el.sumSave.className = "";
+      el.sumSaveWrap.hidden = true;
+    } else {
+      el.sumSaveWrap.hidden = false;
+      el.sumSave.textContent = (saved >= 0 ? "−" + saved : "+" + Math.abs(saved)) + "%";
+      el.sumSave.className = saved >= 0 ? "good" : "bad";
+    }
+    const working = state.files.some(function (f) {
+      return f.status === "working" || f.status === "queued";
+    });
+    el.sumState.textContent = working
+      ? "converting… " + ready.length + "/" + state.files.length
+      : ready.length === state.files.length && ready.length
+        ? "done — " + ready.length + " ready"
+        : "";
+    el.zipBtn.disabled = !ready.length || working;
+    el.zipLock.hidden = state.pro;
+    el.convertBtn.disabled = !any;
+    el.clearBtn.disabled = !any;
+  }
+
+  /* ---------------- queue ---------------- */
+
+  function enqueue(entry) {
+    entry.status = "queued";
+    document.documentElement.dataset.settled = "0";
+    updateRow(entry);
+    state.queue.push(entry);
+    pump();
+  }
+
+  async function pump() {
+    if (state.working) return;
+    state.working = true;
+    while (state.queue.length) {
+      const entry = state.queue.shift();
+      if (entry.removed) continue;
+      if (entry.version !== state.version) continue; // superseded by a settings change
+      await convertOne(entry);
+    }
+    state.working = false;
+    updateSummary();
+    markSettled();
+  }
+
+  /** Tests and the UI both need one flag that says "nothing is pending". */
+  function markSettled() {
+    const pending = state.queue.length || state.working || document.querySelectorAll(".state.working, .state.queued").length;
+    document.documentElement.dataset.settled = pending ? "0" : "1";
+  }
+
+  async function convertOne(entry) {
+    entry.status = "working";
+    updateRow(entry);
+    updateSummary();
+    try {
+      const settings = currentSettings();
+      const out = await core.processFile(entry.file, settings);
+      if (entry.outUrl) URL.revokeObjectURL(entry.outUrl);
+      entry.out = out;
+      entry.outUrl = URL.createObjectURL(out.blob);
+      entry.status = "ready";
+      entry.error = null;
+    } catch (err) {
+      entry.status = "error";
+      entry.error = err && err.message === "too-large" ? "too-large" : "decode-failed";
+      entry.out = null;
+      if (entry.outUrl) {
+        URL.revokeObjectURL(entry.outUrl);
+        entry.outUrl = null;
+      }
+    }
+    updateRow(entry);
+    updateSummary();
+  }
+
+  function restartBatch(delay) {
+    state.version += 1;
+    document.documentElement.dataset.settled = "0";
+    const version = state.version;
+    clearTimeout(state.reconvertTimer);
+    state.reconvertTimer = setTimeout(function () {
+      state.queue = state.files.map(function (entry) {
+        entry.version = version;
+        entry.status = "queued";
+        updateRow(entry);
+        return entry;
+      });
+      updateSummary();
+      pump();
+    }, delay || 0);
+  }
+  function addFiles(fileList) {
+    const files = Array.prototype.slice.call(fileList || []).filter(function (f) {
+      return f && /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name || "");
+    });
+    if (!files.length) return;
+    const version = state.version;
+    files.forEach(function (file) {
+      const entry = {
+        id: "f" + Math.random().toString(36).slice(2, 9),
+        file: file,
+        thumbUrl: URL.createObjectURL(file),
+        status: "queued",
+        version: version,
+        srcW: 0,
+        srcH: 0,
+      };
+      state.files.push(entry);
+      el.fileList.appendChild(fileRow(entry));
+      updateRow(entry);
+      updateSummary();
+      // probe first so the row shows "4000 × 3000 →" before the convert lands
+      core
+        .probe(file)
+        .then(function (size) {
+          entry.srcW = size.width;
+          entry.srcH = size.height;
+          updateRow(entry);
+        })
+        .catch(function () {});
+      enqueue(entry);
+    });
+  }
+
+  function clearAll() {
+    state.files.forEach(function (entry) {
+      entry.removed = true;
+      if (entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl);
+      if (entry.outUrl) URL.revokeObjectURL(entry.outUrl);
+    });
+    state.files = [];
+    state.queue = [];
+    state.version += 1;
+    el.fileList.innerHTML = "";
+    updateSummary();
+  }
+
+  /* ---------------- downloads ---------------- */
+
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 4000);
+  }
+
+  async function downloadZip() {
+    const ready = state.files.filter(function (f) {
+      return f.status === "ready" && f.out;
+    });
+    if (!ready.length) return;
+    if (!state.pro) {
+      licencePrompt("The ZIP of the whole batch is a Pro feature — paste your key in the Pro box, or buy one below.");
+      return;
+    }
+    const items = ready.map(function (f) {
+      return { name: f.out.name, blob: f.out.blob };
+    });
+    el.zipBtn.disabled = true;
+    el.zipBtn.textContent = "Zipping…";
+    try {
+      const zip = await core.makeZip(items);
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(zip, "image-local-" + stamp + ".zip");
+      el.zipBtn.textContent = "Download all (ZIP)";
+    } catch (err) {
+      licencePrompt("The ZIP could not be built in this browser (" + (err && err.message) + ").");
+      el.zipBtn.textContent = "Download all (ZIP)";
+    } finally {
+      updateSummary();
+    }
+  }
+
+  /* ---------------- licence ---------------- */
+
+  function licencePrompt(text) {
+    el.licenseMsg.textContent = text;
+    el.licenseMsg.className = "license-msg err";
+    el.licenseInput.focus();
+  }
+
+  function setPro(pro) {
+    state.pro = pro;
+    el.proBadge.hidden = !pro;
+    el.proActive.hidden = !pro;
+    el.licenseRow.hidden = pro;
+    el.licenseCopy.hidden = pro;
+    el.presetTag.hidden = pro;
+    el.watermarkTag.hidden = pro;
+    el.presetField.classList.toggle("is-locked", !pro);
+    el.watermarkField.classList.toggle("is-locked", !pro);
+    el.preset.disabled = !pro;
+    el.watermark.disabled = !pro;
+    el.watermarkPos.disabled = !pro;
+    el.presetName.disabled = !pro;
+    el.savePresetBtn.disabled = !pro;
+    el.deletePresetBtn.disabled = !pro;
+    if (pro) syncControlsToPreset();
+    updateSummary();
+  }
+
+  function licenceStateMessage(stateNow) {
+    if (stateNow.plan === "pro") {
+      const tail = stateNow.key ? " · key …" + String(stateNow.key).slice(-4) : "";
+      el.licenseMsg.textContent = "Pro is active in this browser" + tail + ".";
+      el.licenseMsg.className = "license-msg ok";
+    } else if (stateNow.expired) {
+      el.licenseMsg.textContent = "The stored key passed its yearly check — activate again to renew the offline window.";
+      el.licenseMsg.className = "license-msg err";
+    }
+  }
+
+  async function activate() {
+    const key = el.licenseInput.value.trim();
+    el.activateBtn.disabled = true;
+    el.activateBtn.textContent = "Checking…";
+    el.licenseMsg.textContent = "";
+    el.licenseMsg.className = "license-msg";
+    const res = await license.activate(key);
+    el.activateBtn.disabled = false;
+    el.activateBtn.textContent = "Activate";
+    if (res.ok) {
+      el.licenseInput.value = "";
+      setPro(true);
+      licenceStateMessage(res.state);
+    } else {
+      const map = {
+        empty: "Paste the key from your receipt first.",
+        "not-configured": "This build has no product connected yet.",
+        network: "Gumroad could not be reached — check the connection and try again.",
+        refunded: "That key belongs to a refunded or charged-back order.",
+        ended: "That order is no longer active.",
+        invalid: "Gumroad does not recognise that key for this product. Check for a missing line.",
+      };
+      el.licenseMsg.textContent = map[res.error] || "That key could not be verified.";
+      el.licenseMsg.className = "license-msg err";
+    }
+  }
+
+  /* ---------------- events ---------------- */
+
+  function wire() {
+    el.pickBtn.addEventListener("click", function () {
+      el.fileInput.click();
+    });
+    el.fileInput.addEventListener("change", function () {
+      addFiles(el.fileInput.files);
+      el.fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (type) {
+      el.dropzone.addEventListener(type, function (ev) {
+        ev.preventDefault();
+        el.dropzone.classList.add("is-over");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (type) {
+      el.dropzone.addEventListener(type, function (ev) {
+        ev.preventDefault();
+        el.dropzone.classList.remove("is-over");
+      });
+    });
+    el.dropzone.addEventListener("drop", function (ev) {
+      if (ev.dataTransfer && ev.dataTransfer.files) addFiles(ev.dataTransfer.files);
+    });
+    // dropping anywhere else must not navigate away and lose processing
+    window.addEventListener("dragover", function (ev) {
+      ev.preventDefault();
+    });
+    window.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+    });
+
+    el.clearBtn.addEventListener("click", clearAll);
+    el.convertBtn.addEventListener("click", function () {
+      restartBatch(0);
+    });
+    el.zipBtn.addEventListener("click", downloadZip);
+
+    el.format.addEventListener("change", function () {
+      restartBatch(120);
+    });
+    el.quality.addEventListener("input", function () {
+      el.qualityOut.textContent = el.quality.value;
+    });
+    el.quality.addEventListener("change", function () {
+      restartBatch(160);
+    });
+    el.resizeMode.addEventListener("change", function () {
+      syncControlsToPreset();
+      restartBatch(80);
+    });
+    el.resizeValue.addEventListener("change", function () {
+      restartBatch(80);
+    });
+    el.noUpscale.addEventListener("change", function () {
+      restartBatch(80);
+    });
+
+    el.preset.addEventListener("change", function () {
+      syncControlsToPreset();
+      restartBatch(80);
+    });
+
+    el.watermark.addEventListener("input", function () {
+      clearTimeout(state.watermarkTimer);
+      state.watermarkTimer = setTimeout(function () {
+        restartBatch(0);
+      }, 350);
+    });
+    el.watermarkPos.addEventListener("change", function () {
+      restartBatch(0);
+    });
+
+    el.savePresetBtn.addEventListener("click", function () {
+      if (!state.pro) return;
+      // A custom preset stores exactly what the manual controls say right now.
+      const name = (el.presetName.value || "").trim() || "My preset";
+      const mode = el.resizeMode.value;
+      const value = Number(el.resizeValue.value);
+      if (mode !== "none" && !(value > 0)) {
+        el.presetHint.textContent = "Set a size first — choose width, height, longest side or percent, type the number, then Save current.";
+        return;
+      }
+      const resize = mode === "none" ? { mode: "none" } : { mode: mode, value: value };
+      const format = el.format.value;
+      const quality = Number(el.quality.value);
+      const formatLabel = core.FORMATS[format] ? core.FORMATS[format].label : format;
+      const sizeLabel =
+        mode === "none" ? "original size" : mode === "percent" ? value + "%" : value + " px " + mode.replace("longest", "longest side");
+      const preset = {
+        id: "custom-" + Date.now().toString(36),
+        label: name + " — " + sizeLabel + ", " + formatLabel,
+        resize: resize,
+        format: format,
+        quality: quality,
+        note: "saved in this browser",
+      };
+      state.customPresets.push(preset);
+      saveCustomPresets();
+      fillPresetOptions(preset.id);
+      el.presetName.value = "";
+      syncControlsToPreset();
+      restartBatch(0);
+    });
+
+    el.deletePresetBtn.addEventListener("click", function () {
+      const preset = activePreset();
+      if (!preset || !preset.custom) return;
+      state.customPresets = state.customPresets.filter(function (p) {
+        return p.id !== preset.id;
+      });
+      saveCustomPresets();
+      fillPresetOptions("");
+      syncControlsToPreset();
+      restartBatch(0);
+    });
+
+    el.activateBtn.addEventListener("click", activate);
+    el.licenseInput.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") activate();
+    });
+    el.deactivateBtn.addEventListener("click", function () {
+      license.deactivate();
+      setPro(false);
+      el.licenseMsg.textContent = "Key removed from this browser.";
+      el.licenseMsg.className = "license-msg";
+      restartBatch(0);
+    });
+  }
+
+  function boot() {
+    state.pro = license.isPro();
+    fillPresetOptions("");
+    syncControlsToPreset();
+    setPro(state.pro);
+    licenceStateMessage(license.getState());
+    el.licenseCopy.textContent = license.enabled()
+      ? "Paste the key from your Gumroad receipt. It is checked once with Gumroad and kept in this browser only."
+      : "This build has no Pro product connected, so every feature is free.";
+    wire();
+    updateSummary();
+    document.documentElement.dataset.settled = "1";
+    document.documentElement.dataset.imageLocalReady = "1";
+  }
+
+  window.IL.app = { state: state, currentSettings: currentSettings, addFiles: addFiles, restartBatch: restartBatch };
+  boot();
+})();
