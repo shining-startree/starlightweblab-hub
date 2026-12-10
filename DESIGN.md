@@ -86,8 +86,8 @@ shadow, because the page behind it is dense.
 
 ### Header
 Sticky, 62px. Brand = mark (28px rounded square) + wordmark + a 0.76rem uppercase `FREE CALCULATORS`
-line. Nav is 0.86rem, muted until hover; under 620px `How they work` and `About` drop (`hide-sm`) and
-only Tools / Contact remain.
+line. Nav is 0.86rem, muted until hover; under 620px `Pricing`, `How they work` and `About` drop
+(`hide-sm`) and only Tools / Contact remain.
 
 ### Hero
 Eyebrow pill (teal on 12% teal, 1px 42% teal border), H1 at `--type-2xl`, max 19ch, one sentence in
@@ -106,6 +106,13 @@ keeps the tab order honest.
 Raised surface at 55% opacity, 12px radius, no accent. Three of them in an auto-fit grid: how it is
 built, not what it costs.
 
+### Pricing ladder (`.ladder` / `.rung`)
+The one place a number is written down. Three rungs in a 3-up grid (1-up under 820px), each a
+raised surface at the principle's fill, one mono kicker for the step and the price, then prose.
+No badge, no countdown, no strike-through: the free tool stays free, and the paid material is
+stated as separate and optional. The step-3 price is "from $45", which is the live Fiverr entry
+tier; if that tier moves, this line moves with it.
+
 ### About + contact (`.split`)
 1.55fr prose beside a 1fr panel. The panel is sunken (`rgba(6,17,34,.72)`) with a `dl` of Email /
 Corrections / Reply time / Code and a teal pill button. On <=820px the panel stacks under the prose.
@@ -121,6 +128,7 @@ the affiliate disclosure. The disclosure is on every page, in the footer, once.
 - Every claim about a tool must be checkable on that tool's own page (rates, scale version, crawler count).
 - Numbers carry their effective date ("NMFC scale effective 19 July 2025").
 - No prices, star ratings or rankings for third-party tools; a card says why the tool is relevant, once.
+  Our own material may carry a price, and only in the pricing ladder, never as a badge on a tool card.
 - Affiliate links: `rel="sponsored noopener noreferrer" target="_blank"`, and the disclosure line stays.
 - Korean and English are both acceptable to support; the pages themselves are English (`lang="en"`).
 
