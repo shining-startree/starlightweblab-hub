@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Local — merge, split and organize PDFs on your computer</title>
+<meta name="description" content="A browser extension that merges, splits, rotates and reorders PDFs. No server upload — 100% local processing on your device: no account, no ads, no file ever leaves the tab.">
+<link rel="canonical" href="https://starlightweblab.com/pdf-local/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0B1E3A">
+<meta name="author" content="Starlight Web Lab">
+<meta name="impact-site-verification" value="606f5f28-8494-4f7e-98cb-6f15bf0e3378">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starlight Web Lab">
+<meta property="og:title" content="PDF Local — merge, split and organize PDFs on your computer">
+<meta property="og:description" content="Merge, split, rotate and reorder PDFs in the browser. No server upload: the files stay on your device. Free extension, optional $9.99 lifetime Pro.">
+<meta property="og:url" content="https://starlightweblab.com/pdf-local/">
+<meta property="og:image" content="https://starlightweblab.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF Local — a Chrome extension that edits PDFs without uploading them">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PDF Local — PDFs edited on your own computer">
+<meta name="twitter:description" content="Merge, split, rotate, reorder. No upload, no account.">
+<meta name="twitter:image" content="https://starlightweblab.com/og-image.png">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../styles.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://starlightweblab.com/pdf-local/#app",
+      "name": "PDF Local",
+      "url": "https://starlightweblab.com/pdf-local/",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "PDF editor",
+      "operatingSystem": "Chrome, Edge and other Chromium browsers",
+      "isAccessibleForFree": true,
+      "inLanguage": ["en", "ko"],
+      "description": "A browser extension that merges, splits, rotates and reorders PDFs. The files are read and rewritten inside the browser tab, so nothing is uploaded to a server.",
+      "featureList": [
+        "Merge several PDFs and drag them into order, with page ranges",
+        "Split one PDF into two or three parts, exported as a ZIP",
+        "Delete, rotate and reorder pages from real thumbnails",
+        "Page numbers and a text watermark (Pro)",
+        "No server upload, no account, no analytics"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "The extension is free. A lifetime Pro licence is $9.99, one time, bought outside the extension."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Starlight Web Lab",
+        "url": "https://starlightweblab.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://starlightweblab.com/pdf-local/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my PDFs uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The file is read into the browser tab you are looking at and written back out there. There is no server that receives it, no account, and no analytics. The only network request the extension can make is the licence check when you press Activate on a Pro key."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the Pro licence add?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Page numbers, a text watermark and splitting into three parts with a ZIP export. Merge, split into two, delete, rotate and reorder pages stay free. Pro is $9.99 once, bought on Gumroad, and the key keeps working offline for a year at a time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which browsers does it run in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chrome and other Chromium browsers such as Edge and Brave, on Windows, macOS and Linux. It is a Manifest V3 extension with a single permission, storage, and no access to websites, tabs, history or downloads."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../">
+      <img class="brand-mark" src="../favicon.svg" alt="" width="28" height="28">
+      <span>Starlight Web Lab<small>free tools</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../#tools">Tools</a>
+      <a href="#how" class="hide-sm">How it works</a>
+      <a href="#pro" class="hide-sm">Pro</a>
+      <a href="../#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">PDF Local · a browser extension</span>
+      <h1>Merge, split and organize PDFs without giving them to a server.</h1>
+      <p class="lede"><strong>No server upload — 100% local processing on your device.</strong>
+        The file is opened in the tab you are looking at, changed there, and saved from there.
+        No account, no ads, no analytics.</p>
+      <p class="lede" lang="ko"><strong>서버 업로드 없음 — 100% 기기 내 로컬 처리.</strong>
+        PDF를 보고 있는 탭 안에서 열고, 그 안에서 고쳐, 그 자리에서 저장합니다. 계정도, 광고도, 분석 도구도 없습니다.</p>
+      <ul class="hero-facts">
+        <li>Merge, split, rotate, reorder</li>
+        <li>Nothing uploaded</li>
+        <li>One permission: storage</li>
+        <li>Free · Pro $9.99 once</li>
+      </ul>
+      <p class="avail-note">
+        Status: submitted to the Chrome Web Store on 10 December 2026 and in review.
+        The install button appears here the day Google publishes it — until then,
+        <a href="mailto:hello@starlightweblab.com?subject=PDF%20Local%20install%20link">ask for the link by email</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What it does</h2>
+        <p>The three jobs that otherwise mean uploading a client's contract to a website you have never heard of.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>Merge</h3>
+          <p>Drop several PDFs in, drag them into the order you want, and merge. Type a range like <code>2-4, 8</code> next to a file to use only part of it.</p>
+        </div>
+        <div class="principle">
+          <h3>Split</h3>
+          <p>Cut one PDF into two — or three with Pro — and get the parts back as a ZIP. A preview shows what goes where before anything is written.</p>
+        </div>
+        <div class="principle">
+          <h3>Organize</h3>
+          <p>Open a PDF, look at real page thumbnails, then delete, rotate or reorder pages. Undo puts a deleted page back.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Why “local” is the whole point</h2>
+        <p>Most free PDF tools ask you to upload the file first. This one cannot, because there is no server behind it.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>The file never leaves the tab</h3>
+          <p>Reading, merging and writing happen in the browser. Closing the tab discards the open PDFs from memory.</p>
+        </div>
+        <div class="principle">
+          <h3>One network request, and only if you buy Pro</h3>
+          <p>Pressing <em>Activate</em> on a licence key checks it with Gumroad. Gumroad receives the key and the product id — never your files. A checked key works offline for a year.</p>
+        </div>
+        <div class="principle">
+          <h3>Settings stay on your machine</h3>
+          <p>Language, theme and the licence record sit in <code>chrome.storage.local</code>. No browsing history, no page contents, no advertising identifiers.</p>
+        </div>
+      </div>
+      <p class="ladder-note" style="margin-top:18px">
+        The full text is the <a href="privacy.html">privacy policy</a> (English and Korean), published before the store submission.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Free, with one paid switch</h2>
+        <p>Merge, split into two, delete, rotate and reorder pages are free and stay free. Pro adds the three things people ask for after the first week.</p>
+      </div>
+      <div class="ladder">
+        <article class="rung">
+          <span class="rung-kicker">Free</span>
+          <h3>The everyday jobs</h3>
+          <p class="rung-price">$0</p>
+          <p>Merge with page ranges, split into two, page thumbnails, delete, rotate, reorder, undo, English and Korean interface.</p>
+        </article>
+        <article class="rung">
+          <span class="rung-kicker">Pro · lifetime</span>
+          <h3>Page numbers, watermark, three-way split</h3>
+          <p class="rung-price">$9.99 once</p>
+          <p>Number the pages you are about to send, stamp a text watermark across them, and export three parts as a ZIP. One payment, no renewal, 30-day refund, the key keeps working offline.</p>
+          <a class="rung-go" href="https://starlightseolab.gumroad.com/l/pdf-local-pro" rel="noopener">See PDF Local Pro →</a>
+        </article>
+      </div>
+      <p class="ladder-note">
+        The Pro licence is bought on Gumroad, outside the extension, and is optional: nothing in the free version stops working after a trial.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-brand">
+        <strong>Starlight Web Lab</strong> — free calculators for freight class, US import landed cost and
+        AI-search structured data, plus PDF Local.
+        <span class="fine">Static pages, no account, no tracking, nothing uploaded.</span>
+      </p>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../#tools">Tools</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="https://starlightseolab.gumroad.com/l/ai-search-checklist" rel="noopener">Free checklist</a>
+        <a href="../llms.txt">llms.txt</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </nav>
+    </div>
+    <p class="footer-note">
+      © 2026 Starlight Web Lab. Some links on this site may be affiliate links: if you buy through one we may
+      earn a commission, and it never changes the price you pay.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
