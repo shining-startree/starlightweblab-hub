@@ -662,3 +662,25 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   color: var(--color-warn);
   font-weight: 700;
 }
+
+/* ============================================================
+   v3 · the real screen in the first screen (2026-12-11)
+   One idea: show the tool filled in, not a claim about it.
+   ============================================================ */
+.hero-shot { margin: 34px 0 0; }
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 34px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.hero-shot figcaption {
+  margin-top: 14px;
+  font-size: var(--type-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  max-width: 80ch;
+}
+.tool p strong { color: var(--color-text); font-weight: 700; }
