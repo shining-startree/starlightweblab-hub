@@ -1,0 +1,22 @@
+# Starlight Web Lab
+
+> Starlight Web Lab publishes three free, browser-only calculators for the people who quote the numbers: LTL freight class from density, US import landed cost from the tariff stack, and JSON-LD structured data for AI search. Every tool is a static page with no account, no upload and no paid tier.
+
+Starlight Web Lab is the free-tools side of Starlight SEO Lab, an independent search and AI-visibility practice run by Chanbyeol Son in Incheon, South Korea. Each tool lives on its own subdomain because each one answers a different question for a different person. Paid audits and copy rewrites exist separately and are never required to use a calculator.
+
+## Tools
+
+- [AI Search & JSON-LD Schema Generator](https://schema.starlightweblab.com/): Builds Product + Offer and FAQPage JSON-LD, then scores a page against 10 AI-search readiness signals. The site also hosts a Google/AI snippet previewer, an llms.txt generator and validator, an AI-crawler robots.txt generator and checker (19 crawlers), and a JSON-LD schema validator, plus five guides.
+- [LTL Freight Class & Density Calculator](https://ltl.starlightweblab.com/): Converts pallet dimensions and weight into density in pcf and the matching class on the NMFC 13-subprovision density scale effective 19 July 2025, with a printable BOL density worksheet, a 13-band explorer and a cubic-feet converter.
+- [US Import Tariff & Landed Cost Calculator](https://tariff.starlightweblab.com/): Adds MFN duty, Section 301 and Section 232 tariffs, MPF and HMF into a landed cost per unit, with margin, break-even and an air-versus-ocean comparison.
+
+## About
+
+- [About and contact](https://starlightweblab.com/): Who runs the lab, what the tools are built on, and how to send a correction.
+- [Privacy](https://starlightweblab.com/privacy.html): No cookies, no analytics, no accounts; calculator inputs stay in the browser.
+
+## Optional
+
+- [Sitemap](https://starlightweblab.com/sitemap.xml)
+- [Source code](https://github.com/shining-startree)
+- [Paid SEO and AI-search audits](https://www.fiverr.com/starlightseolab)

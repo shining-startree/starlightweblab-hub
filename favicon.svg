@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Starlight Web Lab">
+  <title>Starlight Web Lab</title>
+  <rect width="64" height="64" rx="14" fill="#0B1E3A"/>
+  <path d="M3 46h58" stroke="#16345C" stroke-width="1" opacity=".7"/>
+  <path d="M32 10l3.6 11.4L47 25l-11.4 3.6L32 40l-3.6-11.4L17 25l11.4-3.6z" fill="#20C7B8"/>
+  <circle cx="32" cy="25" r="2.6" fill="#7FE9DE"/>
+  <g fill="#7FE9DE" opacity=".62">
+    <rect x="15" y="51" width="8" height="4" rx="1.2"/>
+    <rect x="26" y="51" width="12" height="4" rx="1.2"/>
+    <rect x="41" y="51" width="8" height="4" rx="1.2"/>
+  </g>
+</svg>
