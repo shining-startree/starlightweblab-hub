@@ -285,9 +285,8 @@ section[id] { scroll-margin-top: 74px; }
 
 .pro-tag {
   position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: 10px;
+  top: 34px;
   font-size: 0.62rem;
   letter-spacing: 0.09em;
   font-weight: 800;
@@ -296,6 +295,17 @@ section[id] { scroll-margin-top: 74px; }
   border-radius: var(--rad-pill);
   padding: 3px 7px;
   pointer-events: none;
+}
+
+.zip-tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: rgba(6,38,42,0.22);
+  border-radius: var(--rad-pill);
+  padding: 2px 6px;
 }
 
 /* ---------- summary strip ---------- */
