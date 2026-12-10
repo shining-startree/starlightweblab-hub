@@ -608,7 +608,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-size: clamp(2.3rem, 5.2vw, 3.7rem);
   line-height: 1.04;
   letter-spacing: -0.032em;
-  font-weight: 840;
+  font-weight: 900;
+  font-variation-settings: "opsz" 32;
   max-width: 24ch;
   margin-bottom: 22px;
   text-wrap: balance;
