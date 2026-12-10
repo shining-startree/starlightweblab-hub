@@ -1,16 +1,17 @@
 # DESIGN.md — Starlight Web Lab
 
-The design system behind [starlightweblab.com](https://starlightweblab.com/): the root site for three
-free calculators — freight class from density, US import landed cost, and JSON-LD for AI search.
+The design system behind [starlightweblab.com](https://starlightweblab.com/): the root site for four
+free browser tools — freight class from density, US import landed cost, JSON-LD for AI search, and a
+local image converter.
 
 `styles.css` is the whole system in one file (no build step). This document is the source of truth; if a
 rule here is not in the CSS, the CSS is wrong.
 
-**Tone.** A lab index, not a startup landing page. The product is three precise numbers, so the page has
-to look like somebody who checks their own figures: navy surfaces, one teal accent, real copy, no
+**Tone.** A lab index, not a startup landing page. The product is a set of precise numbers and the files
+people are told to upload, so the page has to look like somebody who checks their own figures: navy surfaces, one teal accent, real copy, no
 illustration and no stock photography.
 
-**Relation to the tools.** The three subdomains each own a personality — Freight Class Lab (navy/teal),
+**Relation to the tools.** The three calculator subdomains each own a personality — Freight Class Lab (navy/teal),
 Tariff Desk (paper/red) and Starlight SEO Lab (navy/teal). The hub is the neutral parent: it takes the
 navy/teal token set from the tools so the family reads as one lab, and adds nothing louder than a card
 border.
@@ -100,7 +101,8 @@ whom, three capability bullets with `▸` markers, then a `margin-top: auto` foo
 subdomain in mono and `Open →`. The footer row is what makes a grid of unequal paragraphs still align.
 
 Cards are `<article>`, the link is the H3 anchor, and the whole card is not clickable — one link per card
-keeps the tab order honest.
+keeps the tab order honest. With four tools the grid is 2×2 above 700px, so the fourth card is not an
+orphan on its own row, and one column below it.
 
 ### Principle block (`.principle`)
 Raised surface at 55% opacity, 12px radius, no accent. Three of them in an auto-fit grid: how it is

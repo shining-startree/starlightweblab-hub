@@ -280,7 +280,12 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tool-grid {
   display: grid;
   gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+  /* Four tools now: a 2x2 block reads better than three plus one orphan. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .tool {
   position: relative;
