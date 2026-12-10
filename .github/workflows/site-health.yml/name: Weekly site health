@@ -1,0 +1,77 @@
+name: Weekly site health
+
+# $0 monitoring: GitHub Actions runs it on a schedule, so no laptop has to stay on
+# and no uptime service has to be paid for. Checks the four public domains for
+# HTTP 200, sitemap.xml, robots.txt, llms.txt and every URL in each sitemap, then
+# opens one issue when something breaks.
+
+on:
+  schedule:
+    # Mondays 07:00 KST (Sunday 22:00 UTC). GitHub may start it a few minutes late.
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the four domains
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Run the health check
+        id: health
+        run: |
+          set -o pipefail
+          python3 scripts/site_health.py --report "$RUNNER_TEMP/report.md" | tee "$RUNNER_TEMP/log.txt"
+
+      - name: Put the result on the run summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/report.md" ]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The health check did not produce a report; see the log above." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open or update an issue when a check fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/report.md
+          LOG: ${{ runner.temp }}/log.txt
+        run: |
+          title="Weekly site health: a check failed"
+          {
+            echo "The scheduled site health check did not pass."
+            echo
+            if [ -f "$REPORT" ]; then cat "$REPORT"; else echo "No report was produced."; fi
+            echo
+            echo "Full log"
+            echo
+            echo '```'
+            if [ -f "$LOG" ]; then tail -n 120 "$LOG"; else echo "No log captured."; fi
+            echo '```'
+            echo
+            echo ""
+            echo
+            echo "Re-run: Actions → Weekly site health → Run workflow."
+          } > "$RUNNER_TEMP/issue.md"
+
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$RUNNER_TEMP/issue.md"
+            echo "Commented on issue #$existing"
+          else
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
