@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDF Local — Privacy policy · 개인정보처리방침</title>
+    <link rel="canonical" href="https://starlightweblab.com/pdf-local/privacy.html" />
+    <meta name="robots" content="index,follow" />
+    <meta name="description" content="PDF Local processes PDFs entirely on your computer. No upload, no account, no tracking. The only network request is a Pro licence check with Gumroad." />
+    <style>
+      :root { color-scheme: light dark; }
+      body {
+        margin: 0;
+        padding: 48px 20px 80px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        line-height: 1.65;
+        color: #1b1c20;
+        background: #f7f4ef;
+      }
+      main { max-width: 68ch; margin: 0 auto; }
+      h1 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 6px; }
+      h2 { font-size: 17px; margin: 34px 0 8px; }
+      p, li { font-size: 14.5px; }
+      .lede { color: #5a5d66; margin-top: 0; }
+      .badge {
+        display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+        color: #b4441f; background: #f8e7df; border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;
+      }
+      hr { border: 0; border-top: 1px solid #e2dbd0; margin: 40px 0; }
+      code { background: #ece6dc; padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+      .updated { color: #7b7e87; font-size: 13px; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #121317; color: #f0ede7; }
+        .lede, .updated { color: #a5a6ad; }
+        code { background: #262a31; }
+        hr { border-color: #2b2f36; }
+        .badge { background: #33211b; color: #f0946f; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="badge">PDF LOCAL</span>
+      <h1>Privacy policy · 개인정보처리방침</h1>
+      <p class="updated">Version 1.0.0 · 10 December 2026</p>
+
+      <p class="lede">
+        PDF Local opens PDFs, changes them and saves them on your computer. The PDF files and
+        everything inside them stay on your device. Nothing is uploaded, and there is no account.
+      </p>
+
+      <h2>What the extension handles</h2>
+      <ul>
+        <li>PDF files you choose in the app. They are read in the browser tab, processed there, and never sent anywhere.</li>
+        <li>Settings (language, theme, Pro switches, filename) stored locally with <code>chrome.storage.local</code>.</li>
+        <li>A Pro licence key, if you activate one, stored locally together with the date it was checked.</li>
+      </ul>
+
+      <h2>What is never collected</h2>
+      <ul>
+        <li>No browsing history, no page contents, no analytics, no advertising identifiers.</li>
+        <li>No PDF or any part of one is transmitted, logged, or shared.</li>
+        <li>No account, email address or name is required to use the extension.</li>
+      </ul>
+
+      <h2>The one network request</h2>
+      <p>
+        Only when you press <em>Activate</em> in the Pro dialog, the extension sends the licence key you
+        entered to Gumroad (<code>api.gumroad.com/v2/licenses/verify</code>) to check that the purchase is
+        valid. Gumroad receives the key and the product id; it does not receive your files or your browsing.
+        A verified key then works offline for a year. No other request is made by the extension.
+      </p>
+
+      <h2>Permissions</h2>
+      <p>
+        <code>storage</code> — to remember your settings and licence locally. The extension asks for no
+        access to websites, tabs, history, clipboard or downloads.
+      </p>
+
+      <h2>Removing your data</h2>
+      <p>
+        Closing the tab discards the PDFs from memory. Uninstalling the extension removes its stored
+        settings and licence record. <em>Deactivate</em> in the Pro dialog clears the stored key.
+      </p>
+
+      <h2>Contact</h2>
+      <p>Questions about this policy: <a href="mailto:hello@starlightweblab.com">hello@starlightweblab.com</a></p>
+
+      <hr />
+
+      <h1 lang="ko">개인정보처리방침</h1>
+      <p class="lede" lang="ko">
+        PDF 로컬은 PDF를 열고, 고치고, 내 컴퓨터에 저장합니다. PDF 파일과 그 안의 내용은 기기를 떠나지
+        않습니다. 업로드도, 계정도 없습니다.
+      </p>
+
+      <h2 lang="ko">처리하는 것</h2>
+      <ul lang="ko">
+        <li>앱에서 고른 PDF 파일 — 브라우저 탭 안에서 읽고 처리하며 어디로도 보내지 않습니다.</li>
+        <li>설정(언어, 테마, Pro 스위치, 파일 이름) — <code>chrome.storage.local</code>에 이 컴퓨터에만 저장합니다.</li>
+        <li>Pro 라이선스 키 — 활성화한 경우 키와 확인 날짜만 이 컴퓨터에 저장합니다.</li>
+      </ul>
+
+      <h2 lang="ko">수집하지 않는 것</h2>
+      <ul lang="ko">
+        <li>방문 기록, 페이지 내용, 분석 통계, 광고 식별자를 수집하지 않습니다.</li>
+        <li>PDF 파일이나 그 일부를 전송·기록·공유하지 않습니다.</li>
+        <li>확장을 쓰는 데 계정·이메일·이름이 필요하지 않습니다.</li>
+      </ul>
+
+      <h2 lang="ko">유일한 네트워크 요청</h2>
+      <p lang="ko">
+        Pro 대화상자에서 <em>확인</em>을 눌렀을 때만, 입력한 라이선스 키가 유효한지 Gumroad
+        (<code>api.gumroad.com/v2/licenses/verify</code>)에 확인합니다. Gumroad는 키와 상품 ID만 받고
+        파일이나 방문 기록은 받지 않습니다. 확인된 키는 1년 동안 오프라인에서도 동작합니다.
+        그 밖의 요청은 없습니다.
+      </p>
+
+      <h2 lang="ko">권한</h2>
+      <p lang="ko">
+        <code>storage</code> — 설정과 라이선스를 이 컴퓨터에 저장하기 위해서만 씁니다. 웹사이트·탭·방문
+        기록·클립보드·다운로드에 접근하는 권한은 요청하지 않습니다.
+      </p>
+
+      <h2 lang="ko">데이터 삭제</h2>
+      <p lang="ko">
+        탭을 닫으면 메모리에 있던 PDF가 사라집니다. 확장을 삭제하면 저장된 설정과 라이선스 기록이 함께
+        지워집니다. Pro 대화상자의 <em>해제</em>는 저장된 키를 지웁니다.
+      </p>
+
+      <h2 lang="ko">문의</h2>
+      <p lang="ko">개인정보 관련 문의: <a href="mailto:hello@starlightweblab.com">hello@starlightweblab.com</a></p>
+    </main>
+  </body>
+</html>
