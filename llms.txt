@@ -15,6 +15,11 @@ Starlight Web Lab is the free-tools side of Starlight SEO Lab, an independent se
 - [About and contact](https://starlightweblab.com/): Who runs the lab, what the tools are built on, and how to send a correction.
 - [Privacy](https://starlightweblab.com/privacy.html): No cookies, no analytics, no accounts; calculator inputs stay in the browser.
 
+## Paid material (separate from the tools)
+
+- [The 19-point AI search audit — free](https://starlightseolab.gumroad.com/l/ai-search-checklist): 19 checks (12 P1, 7 P2), the pass criteria, how to verify each one free, and a one-line fix for each critical row. 3-page PDF plus CSV, about 30 minutes per page, no account and no email required.
+- [Shopify & AI Search Conversion Pack — $19](https://starlightseolab.gumroad.com/l/shopify-ai-search-pack): 30 product copy frameworks with worked examples, six JSON-LD templates plus one filled example, robots.txt and llms.txt files, and the same audit with every fix written out. One time, 30-day refund, no subscription.
+
 ## Optional
 
 - [Sitemap](https://starlightweblab.com/sitemap.xml)
