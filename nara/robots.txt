@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://starlightweblab.com/nara/sitemap.xml
