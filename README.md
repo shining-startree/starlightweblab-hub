@@ -26,7 +26,7 @@ The root site for **starlightweblab.com** — an index of the three free calcula
 | `tariff.starlightweblab.com` | `shining-startree/us-tariff-landed-cost-calculator` | CNAME → `shining-startree.github.io` |
 | `starlightweblab.com` + `www` | `shining-startree/starlightweblab-hub` (this repo) | 4× A → GitHub Pages, `www` CNAME |
 
-DNS is hosted at Porkbun (`chanbyeol7`). The `MX` records `fwd1.porkbun.com` / `fwd2.porkbun.com` carry
+DNS is hosted at Porkbun (account name withheld). The `MX` records `fwd1.porkbun.com` / `fwd2.porkbun.com` carry
 `hello@starlightweblab.com` → Gmail forwarding and must not be touched.
 
 ## Deploy
