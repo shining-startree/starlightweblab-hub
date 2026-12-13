@@ -21,6 +21,10 @@
     convertBtn: $("convertBtn"),
     zipBtn: $("zipBtn"),
     zipLock: $("zipLock"),
+    zipUpsell: $("zipUpsell"),
+    zipUpsellBuy: $("zipUpsellBuy"),
+    zipUpsellKey: $("zipUpsellKey"),
+    zipUpsellClose: $("zipUpsellClose"),
     fileList: $("fileList"),
     emptyState: $("emptyState"),
     summary: $("summary"),
@@ -701,7 +705,9 @@
     });
     if (!ready.length) return;
     if (!state.pro) {
-      licencePrompt("The ZIP of the whole batch is a Pro feature — paste your key in the Pro box, or buy one below.");
+      /* The moment someone wants the batch in one file is the moment to offer
+         the licence, in place — not to move their focus to a box further down. */
+      if (el.zipUpsell) el.zipUpsell.hidden = false;
       return;
     }
     const items = ready.map(function (f) {
@@ -732,6 +738,7 @@
 
   function setPro(pro) {
     state.pro = pro;
+    if (pro && el.zipUpsell) el.zipUpsell.hidden = true;
     el.proBadge.hidden = !pro;
     el.proActive.hidden = !pro;
     el.licenseRow.hidden = pro;
@@ -827,6 +834,18 @@
       restartBatch(0);
     });
     el.zipBtn.addEventListener("click", downloadZip);
+    if (el.zipUpsellClose) {
+      el.zipUpsellClose.addEventListener("click", function () {
+        el.zipUpsell.hidden = true;
+      });
+    }
+    if (el.zipUpsellKey) {
+      el.zipUpsellKey.addEventListener("click", function () {
+        el.zipUpsell.hidden = true;
+        document.getElementById("pro").scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(function () { el.licenseInput.focus({ preventScroll: true }); }, 420);
+      });
+    }
 
     el.format.addEventListener("change", function () {
       restartBatch(120);

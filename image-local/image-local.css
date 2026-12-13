@@ -749,3 +749,21 @@ section[id] { scroll-margin-top: 74px; }
 @media print {
   .compare { display: none !important; }
 }
+
+/* the Pro offer at the moment the batch ZIP is wanted, in place */
+.il-upsell {
+  margin: 12px 0 4px;
+  padding: 13px 15px;
+  border: 1px solid var(--color-accent-line, rgba(32,199,184,.42));
+  border-left-width: 3px;
+  border-radius: var(--rad-lg, 12px);
+  background: linear-gradient(180deg, rgba(32, 199, 184, 0.10), rgba(32, 199, 184, 0.03));
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-2, #c9d6e4);
+}
+.il-upsell[hidden] { display: none; }
+.il-upsell p { margin: 0 0 10px; }
+.il-upsell strong { color: var(--ink-1, #eaf2fb); font-weight: 650; }
+.il-upsell-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.il-upsell-actions a.il-btn:hover { text-decoration: none; }
