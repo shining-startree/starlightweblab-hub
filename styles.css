@@ -570,6 +570,23 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .avail-note a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
 
+/* the two ways to get an extension: the store install, then the optional Pro key */
+.avail-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin: 22px 0 0;
+}
+.avail-cta .btn { margin-top: 0; }
+.avail-cta .avail-alt {
+  font-size: var(--type-sm);
+  font-weight: 620;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-accent-line);
+}
+.avail-cta .avail-alt:hover { color: var(--color-accent-hover); text-decoration: none; }
+
 /* a straight answer at the top of a policy or product page */
 .claim {
   margin: 0 0 14px;

@@ -94,6 +94,13 @@ line. Nav is 0.86rem, muted until hover; under 620px `Pricing`, `How they work` 
 Eyebrow pill (teal on 12% teal, 1px 42% teal border), H1 at `--type-2xl`, max 19ch, one sentence in
 teal (`<em>`), a 62ch lede, then a wrapping fact row whose bullets are 6px teal dots.
 
+### Availability row (`.avail-cta` + `.avail-note`)
+On a product page where the thing has to be installed, the hero ends with one primary pill
+(`.btn`, the store install) and one quiet underlined link (`.avail-alt`, the optional Pro key)
+in a wrapping flex row, followed by `.avail-note`: a 3px teal rule and one 0.76rem sentence
+saying where it is published, the version and the price of the paid switch. It states the
+status once and plainly; no countdown and no "coming soon".
+
 ### Tool card (`.tool`)
 A surface card with a 3px teal top bar at 65% opacity that goes to 100% on hover. Contents in order:
 kicker (uppercase, teal), H3 with the tool's own name as the link, one paragraph of what it does for
