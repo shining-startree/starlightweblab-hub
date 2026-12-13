@@ -550,6 +550,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .rung p { margin: 0; font-size: var(--type-sm); color: var(--color-text-secondary); line-height: 1.55; }
 .rung .rung-go { margin-top: auto; padding-top: 6px; font-size: var(--type-sm); font-weight: 620; }
+.rung .rung-note { margin-top: 4px; font-size: var(--type-xs); color: var(--color-text-muted); }
+.rung .rung-note a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
 .ladder-note {
   margin: 14px 0 0;
   font-size: var(--type-xs);
