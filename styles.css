@@ -703,3 +703,117 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   max-width: 80ch;
 }
 .tool p strong { color: var(--color-text); font-weight: 700; }
+
+/* ============================================================
+   v8 · launch day strip (2026-12-14)
+   Product Hunt launch for Image Local: one row, one link, gone
+   after the 24 hours with no follow-up edit.
+   ============================================================ */
+.launch-strip {
+  background:
+    linear-gradient(90deg, rgba(32, 199, 184, 0.16), rgba(32, 199, 184, 0.03) 60%, transparent),
+    var(--color-canvas-deep);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--type-sm);
+}
+.launch-strip-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+.launch-strip-inner:hover { text-decoration: none; }
+.launch-strip strong { color: var(--color-text); font-weight: 650; }
+.launch-sub { color: var(--color-text-muted); }
+.launch-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  animation: launch-pulse 2.4s ease-in-out infinite;
+}
+@keyframes launch-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.launch-cta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--color-accent-line);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.launch-strip-inner:hover .launch-cta {
+  background: rgba(32, 199, 184, 0.20);
+  color: var(--teal-300);
+}
+
+/* the card a Product Hunt visitor sees once they land */
+.ph-thanks {
+  margin: 0 0 24px;
+  padding: 13px 16px;
+  border: 1px solid var(--color-accent-line);
+  border-left-width: 3px;
+  border-radius: var(--rad-lg);
+  background: linear-gradient(180deg, rgba(32, 199, 184, 0.10), rgba(32, 199, 184, 0.03));
+  font-size: var(--type-sm);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+.ph-thanks[hidden] { display: none; }
+.ph-thanks p { margin: 0; }
+.ph-thanks strong { color: var(--color-text); font-weight: 650; }
+.ph-thanks a { color: var(--color-accent); font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .launch-strip-inner { align-items: flex-start; gap: 8px; padding: 7px 0; }
+  .launch-dot { margin-top: 7px; }
+  .launch-cta {
+    margin-left: auto;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    color: var(--color-accent);
+  }
+  .launch-cta-label { display: none; }
+}
+@media (max-width: 480px) {
+  .launch-sub { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-dot { animation: none; }
+}
+}
+.kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.launch-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: var(--rad-pill);
+  border: 1px solid var(--color-accent-line);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.6;
+}

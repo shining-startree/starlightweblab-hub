@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 
 <script type="application/ld+json">
 {
@@ -142,6 +142,14 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
+<aside class="launch-strip" id="launchStrip" aria-label="Product Hunt launch">
+  <a class="wrap launch-strip-inner" href="https://www.producthunt.com/products/image-local?utm_source=starlightweblab&amp;utm_medium=launch_strip" rel="noopener">
+    <span class="launch-dot" aria-hidden="true"></span>
+    <span><strong>Image Local is on Product Hunt today.</strong> <span class="launch-sub">Front page for 24 hours, 14 Dec — an upvote keeps it there.</span></span>
+    <span class="launch-cta"><span class="launch-cta-label">Open the launch</span> <span aria-hidden="true">→</span></span>
+  </a>
+</aside>
+
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="./">
@@ -239,8 +247,11 @@
           </div>
         </article>
 
-        <article class="tool">
-          <span class="kicker">Images</span>
+        <article class="tool" id="image-local">
+          <div class="kicker-row">
+            <span class="kicker">Images</span>
+            <span class="launch-tag"><span class="launch-dot" aria-hidden="true"></span>Product Hunt · today</span>
+          </div>
           <h3><a href="image-local/">Image Local — resize, convert and strip EXIF</a></h3>
           <p><strong>Drop a folder, keep the photos on your machine.</strong> WebP, JPEG or PNG at the size the page needs, compressed to a file-size target, with GPS, camera and timestamp removed inside the tab. Nothing is uploaded, and there is no daily limit.</p>
           <ul>
@@ -436,5 +447,15 @@
   </div>
 </footer>
 
+<script>
+/* The launch strip lives for 24 hours from 2026-12-14 17:01 KST, then hides
+   itself here. Nothing is stored or sent. */
+(function () {
+  try {
+    var strip = document.getElementById('launchStrip');
+    if (strip && Date.now() > Date.parse('2026-12-15T08:01:00Z')) strip.hidden = true;
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

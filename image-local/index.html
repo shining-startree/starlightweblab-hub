@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../styles.css?v=8">
 <link rel="stylesheet" href="image-local.css?v=4">
 
 <script type="application/ld+json">
@@ -133,6 +133,14 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
+<aside class="launch-strip" id="launchStrip" aria-label="Product Hunt launch">
+  <a class="wrap launch-strip-inner" href="https://www.producthunt.com/products/image-local?utm_source=starlightweblab&amp;utm_medium=launch_strip" rel="noopener">
+    <span class="launch-dot" aria-hidden="true"></span>
+    <span><strong>Image Local is on Product Hunt today.</strong> <span class="launch-sub">Front page for 24 hours, 14 Dec — an upvote keeps it there.</span></span>
+    <span class="launch-cta"><span class="launch-cta-label">Open the launch</span> <span aria-hidden="true">→</span></span>
+  </a>
+</aside>
+
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="../">
@@ -153,6 +161,10 @@
 
   <section class="hero">
     <div class="wrap">
+      <div class="ph-thanks" id="phThanks" hidden>
+        <p><strong>You came from Product Hunt — thank you.</strong> Today is the only day this is on the front page, so an upvote counts double. And if a file gives you trouble, one line about its type is enough for me to fix it here.
+          <a href="https://www.producthunt.com/products/image-local?utm_source=starlightweblab&amp;utm_medium=ph_thanks" rel="noopener">Back to the launch →</a></p>
+      </div>
       <span class="eyebrow">Image Local · free · runs in this tab</span>
       <h1>Drop a folder, get smaller photos <em>with no location in them.</em></h1>
       <p class="lede"><strong>No server upload — 100% local processing on your device.</strong>
@@ -579,6 +591,25 @@
   </div>
 </footer>
 
+<script>
+/* Launch strip and the Product Hunt thank-you card exist for 24 hours from
+   2026-12-14 17:01 KST, then this script removes the strip for good. No cookie,
+   no request: the referral is read from the URL and kept in sessionStorage. */
+(function () {
+  try {
+    var end = Date.parse('2026-12-15T08:01:00Z');
+    var strip = document.getElementById('launchStrip');
+    if (strip && Date.now() > end) strip.hidden = true;
+    var q = new URLSearchParams(location.search);
+    var fromPh = q.get('utm_source') === 'producthunt' || q.get('ref') === 'producthunt';
+    if (fromPh) { try { sessionStorage.setItem('ph_landed', '1'); } catch (e) {} }
+    var card = document.getElementById('phThanks');
+    var landed = false;
+    try { landed = sessionStorage.getItem('ph_landed') === '1'; } catch (e) {}
+    if (card && (fromPh || landed)) card.hidden = false;
+  } catch (e) {}
+})();
+</script>
 <script src="vendor/fflate.min.js"></script>
 <script src="core.js"></script>
 <script src="license.js"></script>
