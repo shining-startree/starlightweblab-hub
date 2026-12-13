@@ -12,7 +12,7 @@ people are told to upload, so the page has to look like somebody who checks thei
 illustration and no stock photography.
 
 **Relation to the tools.** The three calculator subdomains each own a personality — Freight Class Lab (navy/teal),
-Tariff Desk (paper/red) and Starlight SEO Lab (navy/teal). The hub is the neutral parent: it takes the
+Tariff Desk (paper/red) and Starlight Web Lab (navy/teal). The hub is the neutral parent: it takes the
 navy/teal token set from the tools so the family reads as one lab, and adds nothing louder than a card
 border.
 

@@ -59,6 +59,21 @@
     licenseCopy: $("licenseCopy"),
     proActive: $("proActive"),
     deactivateBtn: $("deactivateBtn"),
+    targetSize: $("targetSize"),
+    targetCustomWrap: $("targetCustomWrap"),
+    targetCustom: $("targetCustom"),
+    targetHint: $("targetHint"),
+    bgRemove: $("bgRemove"),
+    bgTolWrap: $("bgTolWrap"),
+    bgTolerance: $("bgTolerance"),
+    bgTolOut: $("bgTolOut"),
+    compare: $("compare"),
+    compareStage: $("compareStage"),
+    cmpBeforeImg: $("cmpBeforeImg"),
+    cmpAfterImg: $("cmpAfterImg"),
+    cmpHandle: $("cmpHandle"),
+    compareName: $("compareName"),
+    compareStats: $("compareStats"),
   };
 
   const CUSTOM_KEY = "imagelocal.presets";
@@ -70,6 +85,7 @@
     pro: license.isPro(),
     customPresets: loadCustomPresets(),
     reconvertTimer: null,
+    selected: null,
   };
 
   /* ---------------- custom presets ---------------- */
@@ -174,7 +190,21 @@
       watermark: state.pro ? el.watermark.value : "",
       watermarkPosition: el.watermarkPos.value,
       preset: preset ? preset.id : "",
+      targetBytes: targetBytesFor(preset),
+      removeBackground: !!el.bgRemove.checked,
+      bgTolerance: Number(el.bgTolerance.value),
     };
+  }
+
+  /** The byte ceiling for this run: a preset's platform cap wins over the menu. */
+  function targetBytesFor(preset) {
+    if (preset && preset.maxBytes) return preset.maxBytes;
+    const choice = el.targetSize.value;
+    if (choice === "custom") {
+      const kb = Number(el.targetCustom.value);
+      return kb > 0 ? Math.round(kb * 1024) : 0;
+    }
+    return choice ? Number(choice) : 0;
   }
 
   function syncControlsToPreset() {
@@ -187,6 +217,16 @@
     el.noUpscale.disabled = !manual;
     el.resizeValueWrap.hidden = !manual || el.resizeMode.value === "none";
     el.deletePresetBtn.hidden = !(preset && preset.custom);
+    const cappedByPreset = !!(preset && preset.maxBytes);
+    el.targetSize.disabled = cappedByPreset;
+    el.targetCustom.disabled = cappedByPreset;
+    el.targetCustomWrap.hidden = cappedByPreset || el.targetSize.value !== "custom";
+    el.targetHint.textContent = cappedByPreset
+      ? "This preset carries the platform's own upload cap — the file is fitted to " +
+        core.formatBytes(preset.maxBytes) + " automatically."
+      : el.targetSize.value
+        ? "Quality is searched until the file fits; if it still does not, the pixels come down and the result says which one changed."
+        : "Pick a size and the tool re-encodes until the real file fits. Off means the quality slider decides.";
     if (preset) {
       el.format.value = preset.format;
       el.quality.value = preset.quality;
@@ -199,6 +239,14 @@
     }
     const labels = { longest: "Longest side (px)", width: "Width (px)", height: "Height (px)", percent: "Percent (%)" };
     el.resizeValueLabel.textContent = labels[el.resizeMode.value] || "Pixels";
+  }
+
+  function syncTargetControls() {
+    const preset = activePreset();
+    const capped = !!(preset && preset.maxBytes);
+    el.targetCustomWrap.hidden = capped || el.targetSize.value !== "custom";
+    el.targetSize.disabled = capped;
+    el.targetCustom.disabled = capped;
   }
 
   /* ---------------- rendering ---------------- */
@@ -227,6 +275,11 @@
     };
     entry.ui.download.addEventListener("click", function (ev) {
       if (!entry.out || !entry.outUrl) ev.preventDefault();
+      else ev.stopPropagation();
+    });
+    li.addEventListener("click", function (ev) {
+      if (ev.target.closest("a")) return;
+      selectEntry(entry);
     });
     return li;
   }
@@ -241,7 +294,7 @@
     if (entry.status === "error") {
       if (entry.error === "too-large") return "too large to process — max 12,000 px a side / 80 MP";
       if (heicLike(entry.file)) {
-        return "iPhone HEIC — Chrome cannot read this format; see the note under the list";
+        return "iPhone HEIC — the decoder could not run in this browser; see the note under the list";
       }
       return "this file could not be read as an image (JPEG, PNG, WebP, GIF, AVIF and BMP work)";
     }
@@ -251,7 +304,9 @@
     return (
       entry.srcW + " × " + entry.srcH +
       " → " + entry.out.width + " × " + entry.out.height + " px · " +
-      core.formatBytes(entry.file.size) + " → " + core.formatBytes(entry.out.bytes)
+      core.formatBytes(entry.file.size) + " → " + core.formatBytes(entry.out.bytes) +
+      (entry.out.quality ? " · quality " + entry.out.quality : "") +
+      (entry.out.heicConverted ? " · HEIC converted here" : "")
     );
   }
 
@@ -267,6 +322,24 @@
         span.title = "size change from the original file";
         entry.ui.meta.appendChild(document.createTextNode(" "));
         entry.ui.meta.appendChild(span);
+      }
+      if (entry.out.met === true || entry.out.met === false) {
+        const cap = targetBytesFor(activePreset());
+        const badge = document.createElement("span");
+        badge.className = entry.out.met ? "save target-badge" : "warn target-badge";
+        badge.textContent = entry.out.met ? "≤ " + core.formatBytes(cap) + " ✓" : "over " + core.formatBytes(cap);
+        badge.title = entry.out.met
+          ? "the real output file is under the target size"
+          : "the target could not be reached at any quality or size tried — this is the smallest result";
+        entry.ui.meta.appendChild(document.createTextNode(" "));
+        entry.ui.meta.appendChild(badge);
+      }
+      if (entry.out.background && entry.out.background.removed) {
+        const bg = document.createElement("span");
+        bg.className = "meta-tag";
+        bg.textContent = "background removed";
+        entry.ui.meta.appendChild(document.createTextNode(" "));
+        entry.ui.meta.appendChild(bg);
       }
     }
     const st = entry.ui.state;
@@ -335,6 +408,151 @@
     el.clearBtn.disabled = !any;
   }
 
+  /* ---------------- before / after ---------------- */
+
+  const cmp = {
+    entry: null,
+    split: 50,
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    drag: null,
+    startX: 0,
+    startY: 0,
+    startSplit: 50,
+    startPanX: 0,
+    startPanY: 0,
+  };
+
+  function applyCompare() {
+    const stage = el.compareStage;
+    stage.style.setProperty("--split", cmp.split);
+    stage.style.setProperty("--zoom", cmp.zoom);
+    stage.style.setProperty("--px", cmp.panX + "px");
+    stage.style.setProperty("--py", cmp.panY + "px");
+    el.cmpHandle.setAttribute("aria-valuenow", String(Math.round(cmp.split)));
+    el.cmpHandle.setAttribute("aria-valuetext", "split at " + Math.round(cmp.split) + "%");
+    document.querySelectorAll(".zoom [data-zoom]").forEach(function (b) {
+      b.setAttribute("aria-pressed", Number(b.dataset.zoom) === cmp.zoom ? "true" : "false");
+    });
+    stage.classList.toggle("is-zoomed", cmp.zoom > 1);
+  }
+
+  async function beforeSrcFor(entry) {
+    if (entry.out && entry.out.heicConverted) {
+      try {
+        const jpeg = await core.heicToJpeg(entry.file);
+        if (!entry.beforeUrl) entry.beforeUrl = URL.createObjectURL(jpeg);
+        return entry.beforeUrl;
+      } catch (err) {
+        return entry.thumbUrl;
+      }
+    }
+    return entry.thumbUrl;
+  }
+
+  async function openCompare(entry) {
+    if (!entry || entry.removed || !entry.out || !entry.outUrl) return;
+    cmp.entry = entry;
+    el.compare.hidden = false;
+    const src = await beforeSrcFor(entry);
+    if (cmp.entry !== entry) return;
+    el.cmpBeforeImg.src = src || "";
+    el.cmpAfterImg.src = entry.outUrl;
+    el.compareName.textContent = entry.file.name;
+
+    const saved = core.percentSaved(entry.file.size, entry.out.bytes);
+    const cap = targetBytesFor(activePreset());
+    const bits = [
+      "<span><b>Original</b> " + core.formatBytes(entry.file.size) + " · " + entry.srcW + "×" + entry.srcH + "</span>",
+      "<span><b>Result</b> " + core.formatBytes(entry.out.bytes) + " · " + entry.out.width + "×" + entry.out.height + "</span>",
+      saved === null ? "" : "<span class=\"cmp-save\">" + (saved >= 0 ? "−" + saved + "%" : "+" + Math.abs(saved) + "%") + " by size</span>",
+      entry.out.quality ? "<span>quality " + entry.out.quality + "</span>" : "",
+      entry.out.scale && entry.out.scale < 0.999 ? "<span>scaled to " + Math.round(entry.out.scale * 100) + "%</span>" : "",
+      cap && entry.out.met === true ? "<span class=\"good\">target met: ≤ " + core.formatBytes(cap) + "</span>" : "",
+      cap && entry.out.met === false ? "<span class=\"warn\">target not reachable: smallest was " + core.formatBytes(entry.out.bytes) + "</span>" : "",
+      entry.out.mimeSwitched ? "<span>PNG output (JPEG has no transparency)</span>" : "",
+    ];
+    el.compareStats.innerHTML = bits.filter(Boolean).join("");
+    applyCompare();
+  }
+
+  function selectEntry(entry) {
+    if (!entry || entry.removed) return;
+    state.selected = entry;
+    document.querySelectorAll(".file-row").forEach(function (row) {
+      row.classList.toggle("is-selected", row.dataset.id === entry.id);
+    });
+    if (entry.status === "ready" && entry.out) {
+      openCompare(entry);
+    } else {
+      el.compare.hidden = false;
+      el.compareName.textContent = entry.file.name + " — converting…";
+      el.compareStats.innerHTML = "";
+    }
+  }
+
+  function splitFromEvent(ev) {
+    const rect = el.compareStage.getBoundingClientRect();
+    const x = ev.clientX - rect.left;
+    return core.clamp((x / rect.width) * 100, 0, 100);
+  }
+
+  function wireCompare() {
+    const stage = el.compareStage;
+    if (!stage) return;
+    stage.addEventListener("pointerdown", function (ev) {
+      if (!cmp.entry) return;
+      const handleBox = el.cmpHandle.getBoundingClientRect();
+      const nearHandle = Math.abs(ev.clientX - (handleBox.left + handleBox.width / 2)) < 34;
+      cmp.drag = nearHandle || cmp.zoom <= 1 ? "split" : "pan";
+      cmp.startX = ev.clientX;
+      cmp.startY = ev.clientY;
+      cmp.startSplit = cmp.split;
+      cmp.startPanX = cmp.panX;
+      cmp.startPanY = cmp.panY;
+      if (cmp.drag === "split") cmp.split = splitFromEvent(ev);
+      applyCompare();
+      stage.setPointerCapture(ev.pointerId);
+      ev.preventDefault();
+    });
+    stage.addEventListener("pointermove", function (ev) {
+      if (!cmp.drag) return;
+      if (cmp.drag === "split") {
+        cmp.split = splitFromEvent(ev);
+      } else {
+        cmp.panX = cmp.startPanX + (ev.clientX - cmp.startX);
+        cmp.panY = cmp.startPanY + (ev.clientY - cmp.startY);
+      }
+      applyCompare();
+    });
+    ["pointerup", "pointercancel"].forEach(function (type) {
+      stage.addEventListener(type, function () {
+        cmp.drag = null;
+      });
+    });
+    el.cmpHandle.addEventListener("keydown", function (ev) {
+      const step = ev.shiftKey ? 10 : 2;
+      if (ev.key === "ArrowLeft") cmp.split = core.clamp(cmp.split - step, 0, 100);
+      else if (ev.key === "ArrowRight") cmp.split = core.clamp(cmp.split + step, 0, 100);
+      else if (ev.key === "Home") cmp.split = 0;
+      else if (ev.key === "End") cmp.split = 100;
+      else return;
+      ev.preventDefault();
+      applyCompare();
+    });
+    document.querySelectorAll(".zoom [data-zoom]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        cmp.zoom = Number(btn.dataset.zoom) || 1;
+        if (cmp.zoom === 1) {
+          cmp.panX = 0;
+          cmp.panY = 0;
+        }
+        applyCompare();
+      });
+    });
+  }
+
   /* ---------------- queue ---------------- */
 
   function enqueue(entry) {
@@ -377,6 +595,10 @@
       entry.outUrl = URL.createObjectURL(out.blob);
       entry.status = "ready";
       entry.error = null;
+      updateRow(entry);
+      updateSummary();
+      if (state.selected === entry) openCompare(entry);
+      return;
     } catch (err) {
       entry.status = "error";
       entry.error = err && err.message === "too-large" ? "too-large" : "decode-failed";
@@ -446,9 +668,13 @@
       entry.removed = true;
       if (entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl);
       if (entry.outUrl) URL.revokeObjectURL(entry.outUrl);
+      if (entry.beforeUrl) URL.revokeObjectURL(entry.beforeUrl);
     });
     state.files = [];
     state.queue = [];
+    state.selected = null;
+    cmp.entry = null;
+    el.compare.hidden = true;
     state.version += 1;
     el.fileList.innerHTML = "";
     updateSummary();
@@ -622,6 +848,24 @@
       restartBatch(80);
     });
 
+    el.targetSize.addEventListener("change", function () {
+      syncTargetControls();
+      restartBatch(60);
+    });
+    el.targetCustom.addEventListener("change", function () {
+      restartBatch(60);
+    });
+    el.bgRemove.addEventListener("change", function () {
+      el.bgTolWrap.hidden = !el.bgRemove.checked;
+      restartBatch(0);
+    });
+    el.bgTolerance.addEventListener("input", function () {
+      el.bgTolOut.textContent = el.bgTolerance.value;
+    });
+    el.bgTolerance.addEventListener("change", function () {
+      restartBatch(0);
+    });
+
     el.preset.addEventListener("change", function () {
       syncControlsToPreset();
       restartBatch(80);
@@ -698,17 +942,27 @@
     state.pro = license.isPro();
     fillPresetOptions("");
     syncControlsToPreset();
+    syncTargetControls();
     setPro(state.pro);
     licenceStateMessage(license.getState());
     el.licenseCopy.textContent = license.enabled()
       ? "Paste the key from your Gumroad receipt. It is checked once with Gumroad and kept in this browser only."
       : "This build has no Pro product connected, so every feature is free.";
     wire();
+    wireCompare();
     updateSummary();
     document.documentElement.dataset.settled = "1";
     document.documentElement.dataset.imageLocalReady = "1";
   }
 
-  window.IL.app = { state: state, currentSettings: currentSettings, addFiles: addFiles, restartBatch: restartBatch };
+  window.IL.app = {
+    state: state,
+    currentSettings: currentSettings,
+    addFiles: addFiles,
+    restartBatch: restartBatch,
+    selectEntry: selectEntry,
+    openCompare: openCompare,
+    compare: cmp,
+  };
   boot();
 })();

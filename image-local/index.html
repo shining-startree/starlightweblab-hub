@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Image Local — resize, convert and strip EXIF without uploading</title>
-<meta name="description" content="Batch-resize images, convert to WebP, JPEG or PNG and remove EXIF, GPS and camera metadata — all inside your browser tab. No upload, no signup, no daily limit. Free, with an optional $9.99 lifetime Pro.">
+<title>Image Local — resize, compress to a target size and strip EXIF without uploading</title>
+<meta name="description" content="Batch-resize images, hit a file-size target (500 KB, 1 MB or your own), convert iPhone HEIC, make a white product background transparent, and remove EXIF and GPS — inside your browser tab. No upload, no signup, no daily limit. Free, with an optional $9.99 lifetime Pro.">
 <link rel="canonical" href="https://starlightweblab.com/image-local/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0B1E3A">
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="image-local.css">
+<link rel="stylesheet" href="image-local.css?v=4">
 
 <script type="application/ld+json">
 {
@@ -46,9 +46,14 @@
       "operatingSystem": "Any (runs in a web browser)",
       "isAccessibleForFree": true,
       "browserRequirements": "Requires JavaScript and the Canvas API",
-      "description": "A browser-only image tool that converts between WebP, JPEG and PNG, resizes by width, height, longest side or percent, and removes EXIF, GPS and camera metadata. The files are read and rewritten inside the tab, so nothing is uploaded.",
+      "description": "A browser-only image tool that converts between WebP, JPEG and PNG, resizes by width, height, longest side or percent, compresses to a target file size, converts iPhone HEIC photos, makes a plain product background transparent, and removes EXIF, GPS and camera metadata. The files are read and rewritten inside the tab, so nothing is uploaded.",
       "featureList": [
         "Batch convert to WebP, JPEG or PNG, or keep the original format",
+        "Compress to a target file size — 500 KB, 1 MB or any number you type — by tuning quality and, only if it must, the pixel size",
+        "Before/after split comparison of the real output file, with the byte counts and the saving",
+        "iPhone HEIC and HEIF photos decoded and converted in the tab",
+        "Korean and global marketplace presets (Naver Smartstore, Coupang, Amazon, Shopify, Etsy, Instagram, YouTube thumbnail) with each platform's upload cap",
+        "Make a white or plain product-photo background transparent with a deterministic edge-colour fill (no model download)",
         "Resize by width, height, longest side, percent or platform preset",
         "Remove EXIF, GPS, camera and XMP metadata on every output",
         "ZIP download of the whole batch (Pro)",
@@ -93,6 +98,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "No daily limit, because there is no server counting. The practical cap is the device: one image up to 12,000 pixels on a side or 80 megapixels, and as many files per batch as the tab's memory holds. A desktop browser with 8 GB of memory handles a few hundred phone photos in one run."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it make an image fit in 1 MB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Pick a target size and the tool re-encodes the image until the real output bytes fit: it searches the quality setting first and only steps the pixel size down when quality alone cannot reach the number. Each row shows the quality, the final dimensions and whether the target was met."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it open iPhone HEIC photos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Where the browser cannot read HEIC, the page loads its own 1.35 MB HEIC decoder from this site once and converts the photo in the tab. The converted image then goes through the same pipeline, so it comes out as WebP, JPEG or PNG with the GPS and camera data removed."
           }
         },
         {
@@ -143,8 +164,8 @@
         브라우저 안에서 형식·크기를 바꾸고 EXIF·GPS를 지웁니다. 실측 215KB → 14KB(−93%).</p>
       <ul class="proof">
         <li><b>215 KB → 14 KB</b><span>−93% on a 3200×2400 photo, measured</span></li>
+        <li><b>≤ 1 MB</b><span>a size target the tool hits for you — quality, then pixels</span></li>
         <li><b>0 EXIF blocks</b><span>GPS, camera and timestamp stripped from every output</span></li>
-        <li><b>0 requests</b><span>nothing sent out during a conversion</span></li>
         <li><b>No limit</b><span>no account, no queue, no daily cap</span></li>
       </ul>
       <p class="avail-note">
@@ -180,8 +201,9 @@
             </svg>
           </div>
           <h2>Drop images here</h2>
-          <p>JPEG, PNG, WebP, GIF, AVIF or BMP. As many as you like, in one go. Nothing is uploaded —
-            the drop zone reads the files from your disk into this tab only.</p>
+          <p>JPEG, PNG, WebP, GIF, AVIF, BMP — and iPhone HEIC, which is decoded here instead of
+            being refused. As many as you like, in one go. Nothing about the file is uploaded: the
+            drop zone reads it from your disk into this tab.</p>
           <div class="dropzone-actions">
             <button type="button" class="il-btn primary" id="pickBtn">Choose images</button>
             <button type="button" class="il-btn ghost" id="clearBtn" disabled>Clear list</button>
@@ -209,12 +231,38 @@
             </div>
             <ul class="file-list" id="fileList"></ul>
             <p class="il-heic" id="heicHint" hidden>
-              <strong>iPhone HEIC photos.</strong> Chrome cannot open HEIC, so the file cannot be read here —
-              nothing was uploaded anywhere. Fix it on the phone: <b>Settings → Camera → Formats → Most Compatible</b>
-              (new photos become JPEG), or share the photo with <b>Options → Most Compatible</b> to convert it once.
-              In Safari on the iPhone, or after converting, it drops in like any JPEG.
+              <strong>That HEIC did not open.</strong> The HEIC decoder is a 1.35 MB script served from this
+              site and fetched once; if the browser blocked it, the file cannot be read here — nothing was
+              uploaded anywhere. Try a reload, or on the phone use <b>Settings → Camera → Formats → Most
+              Compatible</b> so new photos are JPEG.
             </p>
             <div class="empty" id="emptyState">No images yet. Drop some above — the list fills in as each one is converted.</div>
+
+            <div class="compare" id="compare" hidden>
+              <div class="compare-head">
+                <div>
+                  <h3>Before / after</h3>
+                  <span class="compare-name" id="compareName">—</span>
+                </div>
+                <div class="zoom" role="group" aria-label="Zoom the comparison">
+                  <button type="button" data-zoom="1" aria-pressed="true">1&times;</button>
+                  <button type="button" data-zoom="2" aria-pressed="false">2&times;</button>
+                  <button type="button" data-zoom="4" aria-pressed="false">4&times;</button>
+                </div>
+              </div>
+              <div class="compare-stage" id="compareStage" style="--split:50;--zoom:1;--px:0px;--py:0px">
+                <div class="cmp-layer cmp-before"><img id="cmpBeforeImg" alt="The original file"></div>
+                <div class="cmp-layer cmp-after"><img id="cmpAfterImg" alt="The converted file"></div>
+                <span class="cmp-tag cmp-tag-left">Original</span>
+                <span class="cmp-tag cmp-tag-right">Result</span>
+                <div class="cmp-handle" id="cmpHandle" role="slider" tabindex="0"
+                     aria-label="Position of the before/after split" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <span aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="compare-stats" id="compareStats"></div>
+              <p class="hint compare-hint">Drag the handle, or focus it and press ← →. The right half is the file you will download, at the same pixels.</p>
+            </div>
           </div>
 
           <aside class="il-panel">
@@ -257,6 +305,25 @@
                 <p class="hint">WebP and JPEG only. PNG is lossless and ignores this.</p>
               </div>
 
+              <div class="setting setting-free" id="targetField">
+                <label for="targetSize">Target file size <span class="free-tag">FREE</span></label>
+                <select id="targetSize">
+                  <option value="">Off — use the quality slider</option>
+                  <option value="2097152">≤ 2 MB</option>
+                  <option value="1048576">≤ 1 MB</option>
+                  <option value="512000">≤ 500 KB</option>
+                  <option value="307200">≤ 300 KB</option>
+                  <option value="204800">≤ 200 KB</option>
+                  <option value="102400">≤ 100 KB</option>
+                  <option value="custom">Custom…</option>
+                </select>
+                <div class="input-wrap target-custom" id="targetCustomWrap" hidden>
+                  <input type="number" id="targetCustom" min="10" max="200000" step="10" value="500" inputmode="numeric" aria-label="Custom target size in kilobytes">
+                  <span class="unit">KB</span>
+                </div>
+                <p class="hint" id="targetHint">Quality is searched until the file fits; if it still does not, the pixels come down and the result says which one changed.</p>
+              </div>
+
               <div class="setting">
                 <label for="resizeMode">Resize</label>
                 <select id="resizeMode">
@@ -277,6 +344,16 @@
                   <span class="label">Never upscale</span>
                   <label class="check"><input type="checkbox" id="noUpscale" checked> keep smaller files</label>
                 </div>
+              </div>
+
+              <div class="setting setting-free" id="bgField">
+                <span class="label">Product background <span class="free-tag">FREE</span></span>
+                <label class="check"><input type="checkbox" id="bgRemove"> Make a white / plain background transparent</label>
+                <div class="range-row" id="bgTolWrap" hidden>
+                  <input type="range" id="bgTolerance" min="0" max="100" step="1" value="35" aria-label="Background tolerance">
+                  <output id="bgTolOut">35</output>
+                </div>
+                <p class="hint">Reads the colour the edges agree on, removes only the background connected to the border and feathers the seam. No model, no download, nothing uploaded. Output becomes PNG (or WebP) because JPEG has no transparency.</p>
               </div>
 
               <div class="setting pro-field" id="watermarkField">
@@ -310,7 +387,7 @@
         </div>
 
         <p class="price-line">
-          <span><b>Free</b> — convert, resize, strip metadata, download one by one, unlimited files.</span>
+          <span><b>Free</b> — convert, resize, hit a size target, HEIC, background cut-out, metadata stripped, unlimited files.</span>
           <span><b>Pro $9.99 once</b> — ZIP for the whole batch, platform presets, custom presets, watermark.</span>
           <a href="#pro">Compare free and Pro →</a>
         </p>
@@ -380,12 +457,16 @@
             </thead>
             <tbody>
               <tr><th scope="row">Convert WebP / JPEG / PNG</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Compress to a target size (≤ 1 MB, 500 KB, your own)</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Before/after split comparison</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">iPhone HEIC / HEIF input</th><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">White / plain background made transparent</th><td>Yes</td><td>Yes</td></tr>
               <tr><th scope="row">Resize by width, height, longest side, percent</th><td>Yes</td><td>Yes</td></tr>
               <tr><th scope="row">EXIF, GPS and camera metadata removed</th><td>Yes</td><td>Yes</td></tr>
               <tr><th scope="row">Files per batch / per day</th><td>No limit</td><td>No limit</td></tr>
               <tr><th scope="row">Download one image at a time</th><td>Yes</td><td>Yes</td></tr>
               <tr><th scope="row">Download the whole batch as one ZIP</th><td>—</td><td>Yes</td></tr>
-              <tr><th scope="row">Platform presets (Shopify, Etsy, blog, social, Instagram)</th><td>—</td><td>Yes</td></tr>
+              <tr><th scope="row">Platform presets (Naver Smartstore, Coupang, Amazon, Shopify, Etsy, Instagram, YouTube)</th><td>—</td><td>Yes</td></tr>
               <tr><th scope="row">Custom presets saved in this browser</th><td>—</td><td>Yes</td></tr>
               <tr><th scope="row">Text watermark on every image</th><td>—</td><td>Yes</td></tr>
             </tbody>
@@ -400,6 +481,9 @@
           <h3>Limits, stated up front</h3>
           <ul>
             <li>One image up to 12,000 px on a side or 80 megapixels; a bigger one is refused with the reason, not silently shrunk.</li>
+            <li>A size target is reached by re-encoding until the real bytes fit — up to 16 encodes per image, so a big photo takes a few seconds longer than a plain convert.</li>
+            <li>The HEIC decoder is a 1.35 MB script fetched from this site the first time a HEIC arrives, then cached. It is the only thing this page ever downloads.</li>
+            <li>Background removal is deterministic: it removes a plain colour connected to the edge and leaves everything else. Hair, glass and shadows are not its job.</li>
             <li>Colour profiles are converted to sRGB, because that is what the browser's canvas draws in.</li>
             <li>Animated GIF or WebP is flattened to its first frame.</li>
             <li>The licence is a client-side check: it keeps an honest buyer honest, not a determined one.</li>
@@ -446,6 +530,18 @@
         <div class="principle">
           <h3>How many images can I do at once?</h3>
           <p>There is no daily limit and no upload cap. The limit is this machine: one image up to 12,000 px a side or 80 MP, and as many files as the tab's memory holds. A desktop browser handles a few hundred phone photos in one run.</p>
+        </div>
+        <div class="principle">
+          <h3>Can it make a photo fit in 1 MB?</h3>
+          <p>Yes — choose the target and the tool re-encodes until the actual file fits: quality first, then the pixel size only if it has to. The row and the comparison panel say which lever it used, so you are never guessing why a photo came back smaller than the original resolution.</p>
+        </div>
+        <div class="principle">
+          <h3>Will an iPhone HEIC photo open?</h3>
+          <p>Yes. On a phone or browser that can read HEIC it is decoded natively; on Chrome desktop the page fetches its own HEIC decoder (1.35 MB, once) and converts the photo in the tab. The conversion produces a normal JPEG/WebP/PNG with the GPS removed, like any other input.</p>
+        </div>
+        <div class="principle">
+          <h3>Does the background cut-out work on any photo?</h3>
+          <p>It works on the case it is built for: a product on a white or plain sweep, which is most marketplace photography. It samples the edge colour, removes only the background connected to the border, and feathers the seam. A busy scene has no single edge colour, so nothing is removed — the tool never guesses at hair or glass.</p>
         </div>
         <div class="principle">
           <h3>Will a WebP open in the apps my clients use?</h3>

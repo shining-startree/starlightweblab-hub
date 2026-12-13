@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 
 <script type="application/ld+json">
 {
@@ -41,7 +41,7 @@
       "name": "Starlight Web Lab",
       "url": "https://starlightweblab.com/",
       "email": "hello@starlightweblab.com",
-      "description": "Free, browser-only tools for LTL freight class, US import landed cost, AI-search structured data and local image conversion, published by Starlight SEO Lab.",
+      "description": "Free, browser-only tools for LTL freight class, US import landed cost, AI-search structured data and local image conversion, published by Starlight Web Lab.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://starlightweblab.com/og-image.png",
@@ -197,10 +197,10 @@
         <article class="tool">
           <span class="kicker">AI search</span>
           <h3><a href="https://schema.starlightweblab.com/">AI Search &amp; JSON-LD Schema Generator</a></h3>
-          <p><strong>Write the JSON-LD, then score the page.</strong> An answer engine can only repeat what is written as text, and Product plus FAQ schema is how a machine confirms it. Fill the form, copy the block, and check the page against the ten signals that decide whether it is quotable at all.</p>
+          <p><strong>Write the JSON-LD, then measure the page it goes on.</strong> An answer engine can only repeat what is written as text, and structured data is how a machine confirms it. Pick from fifteen types, copy the block, then paste the page source and get a score built from what the HTML actually says.</p>
           <ul>
-            <li>Product + Offer and FAQPage JSON-LD</li>
-            <li>10-signal AI-search check (self-scored, with a measured score in the free extension)</li>
+            <li>Fifteen types: Product, Article, Breadcrumb, Event, HowTo, JobPosting, LocalBusiness, Organization, Person, Recipe, VideoObject, WebSite and more</li>
+            <li>Pasted-HTML audit: title, canonical, alt text, JSON-LD, noindex — measured, not self-scored</li>
             <li>llms.txt, robots.txt and schema validators</li>
           </ul>
           <div class="host">
@@ -212,11 +212,11 @@
         <article class="tool">
           <span class="kicker">LTL freight</span>
           <h3><a href="https://ltl.starlightweblab.com/">LTL Freight Class &amp; Density Calculator</a></h3>
-          <p><strong>Two boxes and a pallet in, the class out.</strong> Enter the dimensions and weight of every handling unit: density in pcf, the NMFC 13-subprovision class on the scale in force since 19 July 2025, and a printable worksheet to keep with the BOL.</p>
+          <p><strong>Two boxes and a pallet in, the class out.</strong> Enter the dimensions and weight of every handling unit: density in pcf, the NMFC 13-subprovision class on the scale in force since 19 July 2025, and a printable worksheet to keep with the BOL. Then take the class through the freight quote, duty and fees to a landed cost per unit.</p>
           <ul>
             <li>Density in pcf and the matching class</li>
-            <li>Printable BOL density worksheet</li>
-            <li>Cubic feet and 13-band explorer</li>
+            <li>LTL landed cost: quote, fuel surcharge, accessorials, duty, MPF</li>
+            <li>Printable BOL worksheet and a CSV quote</li>
           </ul>
           <div class="host">
             <code>ltl.starlightweblab.com</code>
@@ -227,11 +227,11 @@
         <article class="tool">
           <span class="kicker">US imports</span>
           <h3><a href="https://tariff.starlightweblab.com/">US Import Tariff &amp; Landed Cost Calculator</a></h3>
-          <p><strong>What one unit really costs to land.</strong> Stack MFN, Section 301, Section 232, MPF and HMF the way an entry is liquidated, then see the landed cost of one unit and the retail price that keeps you whole.</p>
+          <p><strong>What one unit really costs to land.</strong> Search the whole HTSUS, stack MFN, Section 301, Section 232, MPF and HMF the way an entry is liquidated, then see the landed cost of one unit and the retail price that keeps you whole — or quote a whole purchase order across several HTS lines.</p>
           <ul>
+            <li>HTSUS 8- and 10-digit search, 26,821 lines rebuilt weekly from the USITC export</li>
             <li>Landed cost per unit, with margin and break-even</li>
-            <li>Chapter-level Section 301 rates</li>
-            <li>Air versus ocean comparison</li>
+            <li>Whole-shipment quote with one MPF and HMF, printed or CSV</li>
           </ul>
           <div class="host">
             <code>tariff.starlightweblab.com</code>
@@ -242,11 +242,11 @@
         <article class="tool">
           <span class="kicker">Images</span>
           <h3><a href="image-local/">Image Local — resize, convert and strip EXIF</a></h3>
-          <p><strong>Drop a folder, keep the photos on your machine.</strong> WebP, JPEG or PNG at the size the page needs, with GPS, camera and timestamp removed inside the tab. Nothing is uploaded, and there is no daily limit.</p>
+          <p><strong>Drop a folder, keep the photos on your machine.</strong> WebP, JPEG or PNG at the size the page needs, compressed to a file-size target, with GPS, camera and timestamp removed inside the tab. Nothing is uploaded, and there is no daily limit.</p>
           <ul>
-            <li>Batch convert and resize, no daily limit</li>
-            <li>EXIF, GPS and XMP removed on every output</li>
-            <li>ZIP, presets and watermark in Pro</li>
+            <li>Hit a size target: 500 KB, 1 MB or any number you type</li>
+            <li>Before/after slider, iPhone HEIC, white background made transparent</li>
+            <li>Marketplace presets: Naver Smartstore, Coupang, Amazon, Shopify, YouTube thumbnail</li>
           </ul>
           <div class="host">
             <code>starlightweblab.com/image-local</code>
@@ -369,10 +369,10 @@
       </div>
       <div class="split">
         <div class="prose">
-          <p><strong>Starlight Web Lab</strong> is the free-tools side of Starlight SEO Lab, an independent
-            search and AI-visibility practice. The lab exists because the same three questions kept arriving
-            from clients: what class is this pallet, what does the tariff add to the unit cost, and why does
-            an AI assistant describe this product wrongly.</p>
+          <p><strong>Starlight Web Lab</strong> is an independent search and AI-visibility studio that publishes
+            these tools. They exist because the same three questions kept arriving from clients: what class this
+            pallet, what does the tariff add to the unit cost, and why does an AI assistant describe this product
+            wrongly.</p>
           <p>The tools are built and maintained by <strong>Chanbyeol Son</strong> in Incheon, South Korea. They
             are free and are meant to stay free: there is no paid tier, no account and no advertising network
             on any of the three sites.</p>

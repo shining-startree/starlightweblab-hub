@@ -113,9 +113,15 @@
   eq("fine 12 MP", c.isTooLarge(4000, 3000), false);
 
   /* ---- presets ---- */
-  eq("preset count", c.presetList().length, 7);
+  eq("preset count", c.presetList().length, 11);
   const shopify = c.presetById("shopify");
   eq("shopify box", [shopify.boxW, shopify.boxH, shopify.format, shopify.quality], [2048, 2048, "webp", 82]);
+  const smartstore = c.presetById("smartstore");
+  eq("smartstore box", [smartstore.boxW, smartstore.boxH, smartstore.format], [1000, 1000, "jpeg"]);
+  const coupang = c.presetById("coupang");
+  eq("coupang carries its upload cap", coupang.maxBytes, 10 * 1024 * 1024);
+  const yt = c.presetById("yt-thumb");
+  eq("youtube thumbnail is 1280x720 under 2 MB", [yt.boxW, yt.boxH, yt.maxBytes], [1280, 720, 2 * 1024 * 1024]);
   eq("preset unknown", c.presetById("nope"), null);
   eq("preset list is a copy", c.presetList() !== c.PRESETS, true);
 
@@ -132,6 +138,15 @@
   eq("unique names", c.uniqueNames([{ name: "a.jpg" }, { name: "a.jpg" }, { name: "a.jpg" }, { name: "b.jpg" }]),
      ["a.jpg", "a-1.jpg", "a-2.jpg", "b.jpg"]);
   eq("unique names different ext", c.uniqueNames([{ name: "a.webp" }, { name: "a.webp" }]), ["a.webp", "a-1.webp"]);
+
+  /* ---- v4: HEIC detection, mime switch, target scales ---- */
+  eq("heic by name", c.looksHeic({ name: "IMG_0001.HEIC", type: "" }), true);
+  eq("heic by type", c.looksHeic({ name: "photo", type: "image/heif" }), true);
+  eq("jpeg is not heic", c.looksHeic({ name: "photo.jpg", type: "image/jpeg" }), false);
+  eq("transparency in jpeg becomes png", c.resolveMime({ format: "jpeg", removeBackground: true }).mime, "image/png");
+  eq("jpeg stays jpeg without the cut-out", c.resolveMime({ format: "jpeg", removeBackground: false }).mime, "image/jpeg");
+  eq("keep jpeg + cut-out switches", c.resolveMime({ format: "keep", originalType: "image/jpeg", removeBackground: true }).switched, true);
+  eq("target scales descend", c.TARGET_SCALES[0] === 1 && c.TARGET_SCALES[c.TARGET_SCALES.length - 1] < 0.3, true);
 
   const failed = results.filter(function (r) { return !r.pass; });
   document.getElementById("count").textContent = results.length + " assertions · " + failed.length + " failed";

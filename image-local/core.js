@@ -17,7 +17,6 @@
     jpeg: { mime: "image/jpeg", ext: "jpg", label: "JPEG" },
     png: { mime: "image/png", ext: "png", label: "PNG" },
   };
-
   const KNOWN_EXT = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -171,12 +170,19 @@
   /* ---------- presets ---------- */
 
   const PRESETS = [
+    /* Korean marketplaces first: these are the sizes a seller here actually
+       has to hit, and no competitor ships them. `maxBytes` is the platform's
+       own upload cap, so a preset can finish the job, not just resize. */
+    { id: "smartstore", label: "네이버 스마트스토어 — 1000 × 1000, JPEG", boxW: 1000, boxH: 1000, format: "jpeg", quality: 90, fit: "pad", maxBytes: 10 * 1024 * 1024, note: "스마트스토어 대표 이미지 (1,000 px 정사각), 업로드 10 MB 이하" },
+    { id: "coupang", label: "쿠팡 상품 — 1000 × 1000, JPEG", boxW: 1000, boxH: 1000, format: "jpeg", quality: 90, fit: "pad", maxBytes: 10 * 1024 * 1024, note: "쿠팡 대표 이미지 (1,000 px 정사각), 업로드 10 MB 이하" },
+    { id: "amazon", label: "Amazon main — 2000 × 2000, JPEG", boxW: 2000, boxH: 2000, format: "jpeg", quality: 92, fit: "pad", note: "White background, product filling the frame" },
     { id: "shopify", label: "Shopify product — 2048 × 2048, WebP", boxW: 2048, boxH: 2048, format: "webp", quality: 82, fit: "contain", note: "Square product photo, no crop" },
     { id: "etsy", label: "Etsy listing — 2000 × 2000, JPEG", boxW: 2000, boxH: 2000, format: "jpeg", quality: 85, fit: "contain", note: "Etsy's recommended listing size" },
     { id: "blog", label: "Blog hero — 1600 × 900, WebP", boxW: 1600, boxH: 900, format: "webp", quality: 80, fit: "cover", note: "16:9 banner, centre crop" },
     { id: "og", label: "Social share card — 1200 × 630, JPEG", boxW: 1200, boxH: 630, format: "jpeg", quality: 82, fit: "cover", note: "Open Graph / Twitter card" },
     { id: "ig-post", label: "Instagram post — 1080 × 1080, JPEG", boxW: 1080, boxH: 1080, format: "jpeg", quality: 85, fit: "cover", note: "Square feed post" },
     { id: "ig-story", label: "Instagram story — 1080 × 1920, JPEG", boxW: 1080, boxH: 1920, format: "jpeg", quality: 85, fit: "cover", note: "9:16 story or reel cover" },
+    { id: "yt-thumb", label: "YouTube thumbnail — 1280 × 720, JPEG", boxW: 1280, boxH: 720, format: "jpeg", quality: 88, fit: "cover", maxBytes: 2 * 1024 * 1024, note: "YouTube's 2 MB thumbnail cap, enforced" },
     { id: "email", label: "Email inline — 600 wide, WebP", boxW: 600, boxH: 100000, format: "webp", quality: 75, fit: "contain", note: "Width 600, height kept" },
   ];
 
@@ -270,7 +276,52 @@
 
   /* ---------- decode / encode ---------- */
 
-  async function decode(file) {
+  const HEIC_NAME = /\.(heic|heif)$/i;
+
+  function looksHeic(file) {
+    const type = String((file && file.type) || "").toLowerCase();
+    return HEIC_NAME.test(String((file && file.name) || "")) || type === "image/heic" || type === "image/heif";
+  }
+
+  /* iPhone photos: Chrome cannot open HEIC at all, so the decoder is a 1.35 MB
+     script that is only fetched the first time a HEIC arrives. It carries its
+     own libheif build, so the conversion still happens in the tab. */
+  let heicLibPromise = null;
+  const heicJpegCache = new WeakMap();
+
+  function loadHeicLib() {
+    if (typeof global.heic2any === "function") return Promise.resolve(global.heic2any);
+    if (heicLibPromise) return heicLibPromise;
+    heicLibPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = "vendor/heic2any.min.js";
+      script.async = true;
+      script.onload = function () {
+        if (typeof global.heic2any === "function") resolve(global.heic2any);
+        else reject(new Error("heic-decoder-unavailable"));
+      };
+      script.onerror = function () {
+        reject(new Error("heic-decoder-unavailable"));
+      };
+      document.head.appendChild(script);
+    });
+    return heicLibPromise;
+  }
+
+  function heicToJpeg(file) {
+    const cached = heicJpegCache.get(file);
+    if (cached) return Promise.resolve(cached);
+    return loadHeicLib().then(function (heic2any) {
+      return heic2any({ blob: file, toType: "image/jpeg", quality: 0.94, multiple: false });
+    }).then(function (out) {
+      const blob = Array.isArray(out) ? out[0] : out;
+      if (!blob || !blob.size) throw new Error("decode-failed");
+      heicJpegCache.set(file, blob);
+      return blob;
+    });
+  }
+
+  async function decodeOnce(file) {
     if (typeof createImageBitmap === "function") {
       try {
         const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -312,6 +363,20 @@
     }
   }
 
+  async function decode(file) {
+    try {
+      return await decodeOnce(file);
+    } catch (err) {
+      if (!looksHeic(file)) throw err;
+      /* A HEIC on a phone that can decode it natively already worked above;
+         this is the Chrome path. Convert to JPEG, then decode that. */
+      const jpeg = await heicToJpeg(file);
+      const decoded = await decodeOnce(jpeg);
+      decoded.heicConverted = true;
+      return decoded;
+    }
+  }
+
   function makeCanvas(w, h) {
     const canvas = document.createElement("canvas");
     canvas.width = w;
@@ -336,34 +401,308 @@
     });
   }
 
+  /* ---------- white / plain background removal ------------------------
+     Deterministic, no model, no download: read the colour the edges agree on,
+     flood-fill only the background that is connected to the border, and feather
+     one pixel of the seam. A product shot on a white sweep comes out with a
+     clean alpha channel; a busy photo is left alone (nothing matches the edge
+     colour, so nothing is removed). */
+
+  function dominantEdgeColour(data, w, h) {
+    const counts = Object.create(null);
+    const stepX = Math.max(1, Math.floor(w / 160));
+    const stepY = Math.max(1, Math.floor(h / 160));
+    function sample(x, y) {
+      const i = (y * w + x) * 4;
+      if (data[i + 3] < 8) return; // already transparent
+      const r = data[i] >> 3;
+      const g = data[i + 1] >> 3;
+      const b = data[i + 2] >> 3;
+      const key = (r << 10) | (g << 5) | b;
+      counts[key] = (counts[key] || 0) + 1;
+    }
+    for (let x = 0; x < w; x += stepX) {
+      sample(x, 0);
+      sample(x, h - 1);
+    }
+    for (let y = 0; y < h; y += stepY) {
+      sample(0, y);
+      sample(w - 1, y);
+    }
+    let bestKey = -1;
+    let bestCount = 0;
+    Object.keys(counts).forEach(function (k) {
+      if (counts[k] > bestCount) {
+        bestCount = counts[k];
+        bestKey = Number(k);
+      }
+    });
+    if (bestKey < 0) return null;
+    const r = ((bestKey >> 10) & 31) << 3;
+    const g = ((bestKey >> 5) & 31) << 3;
+    const b = (bestKey & 31) << 3;
+    /* a photo with no single edge colour is not a cut-out: require the winner
+       to cover at least a third of the sampled edge */
+    let sampled = 0;
+    Object.keys(counts).forEach(function (k) { sampled += counts[k]; });
+    if (!sampled || bestCount / sampled < 0.34) return null;
+    return [r, g, b];
+  }
+
+  function removePlainBackground(ctx, w, h, tolerance) {
+    const image = ctx.getImageData(0, 0, w, h);
+    const data = image.data;
+    const bg = dominantEdgeColour(data, w, h);
+    if (!bg) return { removed: 0, background: null };
+    const pct = clamp(Number(tolerance) || 0, 0, 100);
+    const tol = 18 + (pct / 100) * 80;           // colour distance on 0..441
+    const feather = tol * 1.7;
+    const total = w * h;
+    const seen = new Uint8Array(total);
+    const removed = new Uint8Array(total);
+    const stack = new Int32Array(total);
+    let sp = 0;
+
+    function matches(i) {
+      const p = i * 4;
+      const dr = data[p] - bg[0];
+      const dg = data[p + 1] - bg[1];
+      const db = data[p + 2] - bg[2];
+      return Math.sqrt(dr * dr + dg * dg + db * db) <= tol;
+    }
+
+    function seed(i) {
+      if (i < 0 || i >= total || seen[i]) return;
+      seen[i] = 1;
+      if (data[i * 4 + 3] < 8 || matches(i)) stack[sp++] = i;
+    }
+    for (let x = 0; x < w; x++) {
+      seed(x);
+      seed((h - 1) * w + x);
+    }
+    for (let y = 0; y < h; y++) {
+      seed(y * w);
+      seed(y * w + w - 1);
+    }
+
+    let count = 0;
+    while (sp > 0) {
+      const i = stack[--sp];
+      if (removed[i]) continue;
+      removed[i] = 1;
+      data[i * 4 + 3] = 0;
+      count++;
+      const x = i % w;
+      const y = (i - x) / w;
+      if (x > 0) seed(i - 1);
+      if (x < w - 1) seed(i + 1);
+      if (y > 0) seed(i - w);
+      if (y < h - 1) seed(i + w);
+    }
+
+    /* one pixel of feather at the seam so the cut-out does not look like a
+       knife edge against a new background */
+    for (let i = 0; i < total; i++) {
+      if (removed[i] || data[i * 4 + 3] < 8) continue;
+      const x = i % w;
+      const y = (i - x) / w;
+      const nextToBg =
+        (x > 0 && removed[i - 1]) ||
+        (x < w - 1 && removed[i + 1]) ||
+        (y > 0 && removed[i - w]) ||
+        (y < h - 1 && removed[i + w]);
+      if (!nextToBg) continue;
+      const p = i * 4;
+      const dr = data[p] - bg[0];
+      const dg = data[p + 1] - bg[1];
+      const db = data[p + 2] - bg[2];
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      if (dist <= feather) data[p + 3] = Math.max(0, Math.min(255, Math.round(255 * (dist / feather))));
+    }
+
+    ctx.putImageData(image, 0, 0);
+    return { removed: count, background: bg };
+  }
+
+  /* ---------- one painted frame ---------- */
+
+  /**
+   * Where the pixels go for a given run.
+   *
+   *   contain / stretch : canvas is the fitted image, no crop (default)
+   *   cover             : canvas is exactly the box, image scaled to cover and
+   *                       cropped centrally (what a 16:9 banner preset means)
+   *   pad               : canvas is exactly the box, image centred on white
+   *                       (what a 1000 × 1000 marketplace slot means)
+   */
+  function paintPlan(srcW, srcH, settings, scaleFactor) {
+    const r = settings.resize || { mode: "none" };
+    const k = scaleFactor || 1;
+    const noUpscale = settings.noUpscale !== false;
+    if (r.mode === "box" && (r.fit === "cover" || r.fit === "pad")) {
+      const boxW = Math.max(1, Math.round(Number(r.boxW) * k));
+      const boxH = Math.max(1, Math.round(Number(r.boxH) * k));
+      let scale = r.fit === "cover" ? Math.max(boxW / srcW, boxH / srcH) : Math.min(boxW / srcW, boxH / srcH);
+      if (noUpscale && scale > 1) scale = 1;
+      const w = Math.max(1, Math.round(srcW * scale));
+      const h = Math.max(1, Math.round(srcH * scale));
+      return {
+        width: boxW,
+        height: boxH,
+        pad: r.fit === "pad",
+        draw: { x: Math.round((boxW - w) / 2), y: Math.round((boxH - h) / 2), w: w, h: h },
+      };
+    }
+    const target = resizeTarget(srcW, srcH, Object.assign({ mode: "none" }, r));
+    const w = Math.max(1, Math.round(target.width * k));
+    const h = Math.max(1, Math.round(target.height * k));
+    return { width: w, height: h, pad: false, draw: { x: 0, y: 0, w: w, h: h } };
+  }
+
+  function resolveMime(settings) {
+    let mime = mimeOf(settings.format, settings.originalType);
+    let switched = false;
+    if (settings.removeBackground && mime === "image/jpeg") {
+      /* JPEG has no alpha channel: asking for transparency in it would flatten
+         the cut-out back onto white, so the output becomes PNG and says so. */
+      mime = "image/png";
+      switched = true;
+    }
+    return { mime: mime, switched: switched };
+  }
+
+  function paint(source, plan, settings, mime) {
+    const width = plan.width;
+    const height = plan.height;
+    const made = makeCanvas(width, height);
+    const canvas = made.canvas;
+    const ctx = made.ctx;
+    if (mime === "image/jpeg" || plan.pad) {
+      /* JPEG has no alpha, and a padded slot is meant to be white: fill first
+         instead of letting the canvas show black. */
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.drawImage(source, plan.draw.x, plan.draw.y, plan.draw.w, plan.draw.h);
+
+    let background = null;
+    if (settings.removeBackground) {
+      background = removePlainBackground(ctx, width, height, settings.bgTolerance);
+    }
+
+    if (settings.watermark && String(settings.watermark).trim()) {
+      drawWatermark(ctx, width, height, settings.watermark, settings.watermarkPosition);
+    }
+    return { canvas: canvas, ctx: ctx, background: background };
+  }
+
   /**
    * Renders one decoded source to the requested size/format.
    * Every image is drawn through a fresh canvas, which is also what
    * removes EXIF/GPS/XMP: the encoder writes pixels only.
    */
   async function render(source, srcW, srcH, settings) {
-    const target = resizeTarget(srcW, srcH, Object.assign({ mode: "none" }, settings.resize));
-    if (isTooLarge(target.width, target.height)) {
+    const plan = paintPlan(srcW, srcH, settings, 1);
+    if (isTooLarge(plan.width, plan.height)) {
       const err = new Error("too-large");
-      err.detail = target;
+      err.detail = plan;
       throw err;
     }
-    const mime = mimeOf(settings.format, settings.originalType);
-    const { canvas, ctx } = makeCanvas(target.width, target.height);
-
-    if (mime === "image/jpeg") {
-      ctx.fillStyle = "#ffffff"; // JPEG has no alpha: flatten instead of black
-      ctx.fillRect(0, 0, target.width, target.height);
+    const resolved = resolveMime(settings);
+    const painted = paint(source, plan, settings, resolved.mime);
+    const quality = qualityValue(settings.quality);
+    let blob;
+    try {
+      blob = await toBlob(painted.canvas, resolved.mime, quality);
+    } finally {
+      painted.canvas.width = painted.canvas.height = 1; // release the backing store
     }
-    ctx.drawImage(source, 0, 0, target.width, target.height);
+    return {
+      blob: blob,
+      width: plan.width,
+      height: plan.height,
+      mime: resolved.mime,
+      mimeSwitched: resolved.switched,
+      quality: Math.round(quality * 100),
+      scale: 1,
+      attempts: 1,
+      met: null,
+      background: painted.background,
+    };
+  }
 
-    if (settings.watermark && String(settings.watermark).trim()) {
-      drawWatermark(ctx, target.width, target.height, settings.watermark, settings.watermarkPosition);
+  /* ---------- fit to a byte target ------------------------------------
+     The one thing Squoosh and TinyPNG both refuse to do: take the file down to
+     a number the platform asks for. Quality is bisected first, and the pixels
+     are only stepped down when quality alone cannot get there. Every attempt
+     is a real encode of the real output, so the byte count that comes back is
+     the byte count of the file you download. */
+
+  const TARGET_SCALES = [1, 0.82, 0.68, 0.55, 0.45, 0.36, 0.29, 0.24];
+  const MIN_TARGET_DIM = 64;
+  const MAX_ENCODES = 16;
+
+  async function encodeToTarget(source, srcW, srcH, settings, targetBytes) {
+    const base = paintPlan(srcW, srcH, settings, 1);
+    const resolved = resolveMime(settings);
+    const startQ = qualityValue(settings.quality);
+    const canQuality = resolved.mime !== "image/png";
+    let attempts = 0;
+    let last = null;
+
+    async function tryAt(scale, quality) {
+      const plan = paintPlan(srcW, srcH, settings, scale);
+      const painted = paint(source, plan, settings, resolved.mime);
+      attempts++;
+      let blob;
+      try {
+        blob = await toBlob(painted.canvas, resolved.mime, quality);
+      } finally {
+        painted.canvas.width = painted.canvas.height = 1;
+      }
+      last = {
+        blob: blob,
+        width: plan.width,
+        height: plan.height,
+        mime: resolved.mime,
+        mimeSwitched: resolved.switched,
+        quality: Math.round(quality * 100),
+        background: painted.background,
+      };
+      return last;
     }
 
-    const blob = await toBlob(canvas, mime, qualityValue(settings.quality));
-    canvas.width = canvas.height = 1; // release the backing store
-    return { blob: blob, width: target.width, height: target.height, mime: mime };
+    for (let s = 0; s < TARGET_SCALES.length; s++) {
+      const scale = TARGET_SCALES[s];
+      if (attempts >= MAX_ENCODES) break;
+
+      let best = await tryAt(scale, startQ);
+      if (best.blob.size <= targetBytes) return Object.assign(best, { scale: scale, attempts: attempts, met: true });
+      if (!canQuality) continue; // PNG: the only lever is pixels
+      if (best.width <= MIN_TARGET_DIM * 1.1 && best.height <= MIN_TARGET_DIM * 1.1) continue;
+
+      let low = 0.28;
+      const floorBlob = await tryAt(scale, low);
+      if (floorBlob.blob.size > targetBytes) continue; // even the floor is too big — step the pixels down
+      let bestQ = low;
+      let bestBlob = floorBlob;
+      let high = startQ;
+      for (let i = 0; i < 5 && high - low > 0.04 && attempts < MAX_ENCODES; i++) {
+        const mid = (low + high) / 2;
+        const probe = await tryAt(scale, mid);
+        if (probe.blob.size <= targetBytes) {
+          low = mid;
+          bestQ = mid;
+          bestBlob = probe;
+        } else {
+          high = mid;
+        }
+      }
+      return Object.assign(bestBlob, { quality: Math.round(bestQ * 100), scale: scale, attempts: attempts, met: true });
+    }
+
+    const fallback = last || (await tryAt(1, canQuality ? 0.28 : 1));
+    return Object.assign(fallback, { attempts: attempts, met: false });
   }
 
   /** Full job for one File. Returns everything the row needs. */
@@ -373,13 +712,23 @@
     const decoded = await decode(file);
     try {
       const origin = resizeTarget(decoded.width, decoded.height, { mode: "none" });
-      const out = await render(decoded.source, decoded.width, decoded.height, perFile);
+      const targetBytes = Number(settings.targetBytes) > 0 ? Number(settings.targetBytes) : 0;
+      const out = targetBytes
+        ? await encodeToTarget(decoded.source, decoded.width, decoded.height, perFile, targetBytes)
+        : await render(decoded.source, decoded.width, decoded.height, perFile);
       return {
         blob: out.blob,
         name: outName(file.name, perFile.format, file.type),
         mime: out.mime,
         width: out.width,
         height: out.height,
+        quality: out.quality,
+        scale: out.scale,
+        attempts: out.attempts,
+        met: out.met,
+        mimeSwitched: out.mimeSwitched,
+        background: out.background || null,
+        heicConverted: !!decoded.heicConverted,
         srcWidth: origin.width,
         srcHeight: origin.height,
         srcBytes: file.size,
@@ -395,7 +744,7 @@
   async function probe(file) {
     const decoded = await decode(file);
     try {
-      return { width: decoded.width, height: decoded.height };
+      return { width: decoded.width, height: decoded.height, heicConverted: !!decoded.heicConverted };
     } finally {
       decoded.close();
     }
@@ -448,6 +797,7 @@
     PRESETS,
     LIMITS,
     WATERMARK_POSITIONS,
+    TARGET_SCALES,
     clamp,
     toNumber,
     formatBytes,
@@ -466,8 +816,14 @@
     settingsForPreset,
     watermarkLayout,
     drawWatermark,
+    looksHeic,
+    loadHeicLib,
+    heicToJpeg,
     decode,
+    resolveMime,
+    removePlainBackground,
     render,
+    encodeToTarget,
     processFile,
     probe,
     uniqueNames,
