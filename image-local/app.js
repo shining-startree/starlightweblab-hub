@@ -30,6 +30,7 @@
     sumSave: $("sumSave"),
     sumSaveWrap: $("sumSaveWrap"),
     sumState: $("sumState"),
+    heicHint: $("heicHint"),
     preset: $("preset"),
     presetField: $("presetField"),
     presetTag: $("presetTag"),
@@ -230,11 +231,19 @@
     return li;
   }
 
+  function heicLike(file) {
+    const name = (file && file.name ? file.name : "").toLowerCase();
+    const type = (file && file.type ? file.type : "").toLowerCase();
+    return /\.(heic|heif)$/.test(name) || type === "image/heic" || type === "image/heif";
+  }
+
   function metaText(entry) {
     if (entry.status === "error") {
-      return entry.error === "too-large"
-        ? "too large to process — max 12,000 px a side / 80 MP"
-        : "this file could not be read as an image";
+      if (entry.error === "too-large") return "too large to process — max 12,000 px a side / 80 MP";
+      if (heicLike(entry.file)) {
+        return "iPhone HEIC — Chrome cannot read this format; see the note under the list";
+      }
+      return "this file could not be read as an image (JPEG, PNG, WebP, GIF, AVIF and BMP work)";
     }
     if (!entry.out) {
       return entry.srcW ? entry.srcW + " × " + entry.srcH + " px · " + core.formatBytes(entry.file.size) : core.formatBytes(entry.file.size);
@@ -308,6 +317,10 @@
       el.sumSave.textContent = (saved >= 0 ? "−" + saved : "+" + Math.abs(saved)) + "%";
       el.sumSave.className = saved >= 0 ? "good" : "bad";
     }
+    const heicFailed = state.files.some(function (f) {
+      return f.status === "error" && heicLike(f.file);
+    });
+    if (el.heicHint) el.heicHint.hidden = !heicFailed;
     const working = state.files.some(function (f) {
       return f.status === "working" || f.status === "queued";
     });

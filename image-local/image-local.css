@@ -415,6 +415,12 @@ section[id] { scroll-margin-top: 74px; }
   .spinner { animation-duration: 2.4s; }
 }
 
+.il-heic {
+  margin: 12px 0 0; padding: 12px 14px; border-radius: var(--rad-md, 12px);
+  border: 1px solid rgba(255, 179, 167, 0.35); background: rgba(255, 179, 167, 0.07);
+  font-size: 0.82rem; line-height: 1.55; color: var(--ink-2, #c9d6e4);
+}
+.il-heic b { color: var(--ink-1, #eaf2fb); }
 .empty {
   padding: 30px 18px;
   text-align: center;
