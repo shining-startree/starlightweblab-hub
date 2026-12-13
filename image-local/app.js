@@ -408,7 +408,9 @@
   }
   function addFiles(fileList) {
     const files = Array.prototype.slice.call(fileList || []).filter(function (f) {
-      return f && /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name || "");
+      /* HEIC/HEIF is let in on its name too: Chrome files it with no type,
+         and a file that vanishes without a word is worse than one that says why. */
+      return f && /^image\//.test(f.type || "") || /\.(jpe?g|png|webp|gif|avif|bmp|heic|heif)$/i.test(f.name || "");
     });
     if (!files.length) return;
     const version = state.version;
