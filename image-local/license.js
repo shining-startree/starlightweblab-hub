@@ -18,7 +18,7 @@
     // Gumroad product "Image Local Pro — Lifetime License" ($9.99, licence keys on).
     // The id is the one Gumroad prints under Content → License key for the API.
     productId: "4Vp6Kacr72fMO4wFtH8c4A==",
-    buyUrl: "https://starlightseolab.gumroad.com/l/image-local-pro",
+    buyUrl: "https://starlightseolab.gumroad.com/l/image-local-pro?utm_source=starlightweblab&utm_medium=image-local&utm_campaign=image-local-pro-config&utm_content=image-local-pro",
     verifyUrl: "https://api.gumroad.com/v2/licenses/verify",
     validDays: 365,
     storageKey: "imagelocal.license",
