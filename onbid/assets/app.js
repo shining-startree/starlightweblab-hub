@@ -392,20 +392,22 @@
     });
     var mail = $("#mail");
     if (mail) mail.addEventListener("click", function (e) {
-      var f = state.f, lines = [];
-      lines.push("지역: " + (f.sd || "전국"));
-      lines.push("용도: " + (f.u3 || "전체"));
-      lines.push("물건 종류: " + (["", "부동산", "차량", "동산"][["", "r", "c", "m"].indexOf(f.k)] || "전체"));
-      if (f.d50) lines.push("조건: 감정가 대비 50% 이상 할인만");
-      if (f.f3) lines.push("조건: 유찰 3회 이상만");
-      if (f.fast) lines.push("조건: 오늘 마감만");
-      if (f.soon) lines.push("조건: 3일 내 마감만");
-      if (f.q) lines.push("검색어: " + f.q);
-      lines.push("");
-      lines.push("보고 있는 화면: " + location.href);
-      var url = "mailto:hello@starlightweblab.com?subject=" + encodeURIComponent("온비드 공매 레이더 — 조건 알림 신청") +
-        "&body=" + encodeURIComponent("아래 조건으로 새 물건이 나오면 알려 주세요.\n\n" + lines.join("\n"));
-      e.currentTarget.href = url;
+      // mailto 대신 30초 폼. 지금 화면의 필터를 그대로 폼에 채워 보낸다.
+      var f = state.f, FORM = "https://docs.google.com/forms/d/e/1FAIpQLScKcOWrZkB7Dzitdy9XWLpDA4fPAKVM-H8_w-CY420HiBk9gA/viewform";
+      var q = ["usp=pp_url"];
+      if (f.sd) q.push("entry.2002402188=" + encodeURIComponent(f.sd));
+      if (f.u3) q.push("entry.681448733=" + encodeURIComponent(f.u3));
+      var cond = [];
+      cond.push("물건 종류: " + (["", "부동산", "차량", "동산"][["", "r", "c", "m"].indexOf(f.k)] || "전체"));
+      if (f.d50) cond.push("감정가 대비 50% 이상 할인만");
+      if (f.f3) cond.push("유찰 3회 이상만");
+      if (f.fast) cond.push("오늘 마감만");
+      if (f.soon) cond.push("3일 내 마감만");
+      if (f.q) cond.push("검색어: " + f.q);
+      cond.push("보고 있던 화면: " + location.href);
+      q.push("entry.828881980=" + encodeURIComponent(cond.join(" / ")));
+      e.preventDefault();
+      window.open(FORM + "?" + q.join("&"), "_blank", "noopener");
     });
     window.addEventListener("hashchange", function () {
       state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false, group: true };
