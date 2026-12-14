@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF 합치기·나누기 — 업로드 없이 내 컴퓨터 안에서 | PDF Local</title>
+<meta name="description" content="계약서·등본 PDF를 사이트에 올리지 않고 브라우저 안에서 합치고 나누고 돌리고 순서를 바꿉니다. 페이지 번호와 워터마크까지. 파일당 120MB·작업당 200MB, 권한은 저장소 하나, 회원가입 없음. 무료 확장, Pro는 9.99달러 1회.">
+<link rel="canonical" href="https://starlightweblab.com/pdf-local/ko/">
+<link rel="alternate" hreflang="ko" href="https://starlightweblab.com/pdf-local/ko/">
+<link rel="alternate" hreflang="en" href="https://starlightweblab.com/pdf-local/">
+<link rel="alternate" hreflang="x-default" href="https://starlightweblab.com/pdf-local/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0B1E3A">
+<meta name="author" content="Starlight Web Lab">
+<meta name="impact-site-verification" value="606f5f28-8494-4f7e-98cb-6f15bf0e3378">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starlight Web Lab">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="PDF 합치기·나누기 — 업로드 없이 내 컴퓨터 안에서">
+<meta property="og:description" content="계약서·신분증 스캔을 ‘무료 PDF 합치기’ 사이트에 올리지 마세요. 확장을 열면 그 탭 안에서 합치고, 나누고, 돌리고, 순서를 바꿉니다.">
+<meta property="og:url" content="https://starlightweblab.com/pdf-local/ko/">
+<meta property="og:image" content="https://starlightweblab.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PDF Local — PDF를 올리지 않고 브라우저 안에서 고치는 크롬 확장">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PDF 합치기, 업로드 없이 이 컴퓨터에서">
+<meta name="twitter:description" content="합치기·나누기·페이지 정리·페이지 번호·워터마크. 서버로 보내는 파일은 0개, 권한은 저장소 하나.">
+<meta name="twitter:image" content="https://starlightweblab.com/og-image.png">
+
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css?v=8">
+<style>
+/* 한국어 조판: 기본 줄바꿈은 어절 중간을 끊습니다(예: 합치/고).
+   keep-all로 어절 단위에서만 끊고, 넘칠 때만 긴 단어를 쪼갭니다. */
+.hero h1, .hero .lede, .hero .proof span, .section-head h2, .section-head p,
+.principle h3, .principle p, .prose h3, .prose p, .prose li,
+.vs-table th, .vs-table td, .rung p, .rung h3, .ladder-note,
+.hero-shot figcaption, .avail-note, .footer-brand {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+</style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://starlightweblab.com/pdf-local/ko/#app",
+      "name": "PDF Local",
+      "url": "https://starlightweblab.com/pdf-local/ko/",
+      "downloadUrl": "https://chromewebstore.google.com/detail/pdf-local-%E2%80%94-merge-split/jfopiglahfhdbkkbngjnkkmblonchoof",
+      "inLanguage": "ko",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "PDF 편집",
+      "operatingSystem": "크롬·엣지 등 크로미움 브라우저(윈도우·맥·리눅스)",
+      "isAccessibleForFree": true,
+      "description": "PDF를 브라우저 탭 안에서 합치고, 나누고, 돌리고, 페이지 순서를 바꾸는 크롬 확장입니다. 파일은 탭 안에서 읽고 다시 쓰기 때문에 서버로 업로드되지 않습니다. 회원가입·광고·분석 도구가 없고 권한은 저장소 하나뿐입니다.",
+      "featureList": [
+        "여러 PDF를 원하는 순서로 합치기 — 파일마다 페이지 범위 지정(2-4, 8)",
+        "한 PDF를 페이지 범위나 N페이지마다 나누기 — 무료는 낱개 파일, Pro는 ZIP 하나",
+        "실제 썸네일을 보며 페이지 삭제·회전·순서 변경, 되돌리기",
+        "페이지 번호 매기기, 글자 워터마크(Pro)",
+        "서버 업로드 없음, 계정 없음, 분석 도구 없음"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "확장은 무료입니다. 평생 Pro 라이선스는 9.99달러 1회 결제이며 확장 밖에서 구매합니다."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Starlight Web Lab",
+        "url": "https://starlightweblab.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://starlightweblab.com/pdf-local/ko/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "PDF가 어디로 업로드되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "어디로도 올라가지 않습니다. 파일은 확장이 연 탭으로 읽혀 그 안에서 다시 쓰입니다. 받아 주는 서버가 없고, 계정도 분석 도구도 없습니다. 확장이 낼 수 있는 바깥 요청은 Pro 키를 활성화할 때의 라이선스 확인 한 번뿐입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "무료인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "합치기, 페이지 범위로 나누기, 썸네일 보기, 페이지 삭제·회전·순서 변경, 되돌리기는 무료이고 그대로 무료로 남습니다. Pro(9.99달러 1회)는 페이지 번호, 글자 워터마크, 나눈 조각 전부를 ZIP 하나로 받기를 더합니다. 구독이 아니고, 무료 기능이 잠기지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "휴대폰에서도 쓸 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "지금은 데스크톱 크롬·엣지·브레이브에서만 동작합니다. 크롬 확장은 안드로이드 크롬과 아이폰에 설치되지 않습니다. 핸드폰에서 PDF를 합쳐야 한다면 화면이 큰 기기에서 하는 편이 안전합니다 — 이 확장이 대신할 수 없는 부분입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "어떤 파일까지 열리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일반 PDF는 파일당 120MB, 한 작업에 200MB까지 됩니다. 암호가 걸린 PDF는 열리지 않고 비밀번호 입력으로 넘어갑니다. 스캔한 PDF는 그림으로만 들어 있어 글자를 고치거나 검색할 수 없습니다. OCR은 넣지 않았습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "합친 결과가 원본과 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "페이지에 이미 들어 있는 내용은 다시 그리지 않고 그대로 옮깁니다. 서체·도형·링크가 원본 쪽에 있던 그대로 남습니다. 다만 문서에 걸린 암호나 전자서명은 합치는 과정에서 유지되지 않으니, 서명이 필요한 문서는 원본을 따로 보관하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "회사 문서를 넣어도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "파일이 기기를 떠나지 않으므로 서버 사본이 남지 않습니다. 다만 이 확장은 개인용으로 만든 도구이고 회사 보안 규정을 대신 판단해 주지 않습니다. 사내 규정이 정한 도구가 따로 있다면 그쪽이 우선입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "설정과 라이선스는 어디에 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "언어·테마·라이선스 기록이 브라우저의 확장 저장소(chrome.storage.local)에 들어갑니다. 방문 기록, 페이지 내용, 광고 식별자는 읽지 않습니다. 권한은 저장소 하나이며 어떤 사이트에도 접근 권한을 요청하지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Pro는 어떻게 쓰고, 환불은 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "무료 확장을 먼저 설치하고, Gumroad 영수증에 있는 키를 확장 안 Activate 칸에 붙이면 됩니다. 결제는 9.99달러 1회, 갱신이 없습니다. 30일 안에는 이유를 묻지 않고 환불해 드립니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../">
+      <img class="brand-mark" src="../../favicon.svg" alt="" width="28" height="28">
+      <span>Starlight Web Lab<small>free tools</small></span>
+    </a>
+    <nav class="site-nav" aria-label="사이트">
+      <a href="../../#tools">도구</a>
+      <a href="#how" class="hide-sm">왜 로컬인가</a>
+      <a href="#pro" class="hide-sm">Pro</a>
+      <a href="../" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">PDF Local · 크롬 확장 · 무료</span>
+      <h1>계약서 PDF는 <em>업로드하지 말고</em>, 이 컴퓨터 안에서 합치세요.</h1>
+      <p class="lede"><strong>서버 업로드 없음 — 파일은 이 기기 안에서만 처리됩니다.</strong>
+        만든 사람은 찬별입니다. ‘무료 PDF 합치기’라고 검색해 나온 사이트에 계약서나 신분증 스캔을 올리면,
+        그 서버에 사본이 하나 남습니다. 이 확장은 탭 안에서 합치고, 나누고, 돌리고, 순서를 바꿉니다.
+        파일당 120MB, 한 작업에 200MB까지.</p>
+      <ul class="proof">
+        <li><b>0 bytes out</b><span>파일이 나가는 요청은 0건 — 받아 줄 서버가 없습니다</span></li>
+        <li><b>120 MB</b><span>파일 하나 기준, 한 작업은 200MB까지</span></li>
+        <li><b>권한 1개</b><span>저장소 하나. 탭·방문 기록·다운로드 접근 없음</span></li>
+        <li><b>9.99달러 1회</b><span>Pro: 페이지 번호·워터마크·ZIP 한 번에</span></li>
+      </ul>
+      <p class="avail-cta">
+        <a class="btn" href="https://chromewebstore.google.com/detail/pdf-local-%E2%80%94-merge-split/jfopiglahfhdbkkbngjnkkmblonchoof" rel="noopener">PDF Local 설치 — 무료</a>
+        <a class="avail-alt" href="https://starlightseolab.gumroad.com/l/pdf-local-pro?utm_source=starlightweblab&amp;utm_medium=pdf-local-ko&amp;utm_campaign=pdf-local-pro-ko-hero&amp;utm_content=pdf-local-pro" rel="noopener">Pro, 9.99달러 1회 →</a>
+      </p>
+      <p class="avail-note">
+        2026년 12월 10일부터 크롬 웹스토어에 공개돼 있습니다. 무료이고, 권한은 저장소 하나입니다.
+        Pro는 다른 앱이 아니라 같은 확장에 키를 넣는 방식이라, 무료 버전을 먼저 설치하시면 됩니다.
+      </p>
+      <figure class="hero-shot">
+        <img src="../hero-shot.webp" width="1600" height="900"
+             alt="PDF Local 확장에 파일 세 개가 올라가 있는 실제 화면: 19페이지, 13.1MB, 오른쪽에 저장 패널과 페이지 번호·워터마크 설정."
+             loading="lazy" decoding="async">
+        <figcaption>실제 작업을 넣은 화면입니다. 파일 세 개, 19페이지, 13.1MB를 오른쪽 저장 패널에서
+          한 번에 합쳐 저장했습니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>원래 하려던 세 가지 일</h2>
+        <p>다른 방법이라면 낯선 사이트에 거래처 계약서를 올려야 했던 작업입니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>합치기</h3>
+          <p>PDF 여러 개를 넣고 끌어서 순서를 정한 뒤 합칩니다. 파일 옆 칸에 <code>2-4, 8</code>처럼 적으면 그 페이지만 가져갑니다. 스캔본과 표지, 첨부 서류처럼 순서가 중요한 묶음에 씁니다.</p>
+        </div>
+        <div class="principle">
+          <h3>나누기</h3>
+          <p>한 PDF를 페이지 범위로 자르거나 N페이지마다 끊습니다. 무료 버전은 조각마다 파일이 하나씩 내려오고, Pro는 전부 ZIP 하나로 받습니다. 저장하기 전에 어디가 어디로 가는지 미리 보여 줍니다.</p>
+        </div>
+        <div class="principle">
+          <h3>정리</h3>
+          <p>PDF를 열어 실제 페이지 썸네일을 보면서 지우고, 돌리고, 순서를 바꿉니다. 잘못 지웠으면 되돌리기가 그 페이지를 되살립니다. 스캔하면서 거꾸로 들어간 장을 고칠 때 씁니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>“로컬”이 이 도구의 전부인 이유</h2>
+        <p>무료 PDF 도구는 대개 파일을 먼저 올리라고 합니다. 이 확장은 올릴 곳이 없습니다. 뒤에 서버가 없기 때문입니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>파일이 탭을 떠나지 않습니다</h3>
+          <p>읽기, 합치기, 다시 쓰기가 모두 브라우저 안에서 일어납니다. 탭을 닫으면 열어 둔 PDF는 메모리에서 사라집니다. 나중에 지워 달라고 할 서버 대기열도 없습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>바깥 요청은 Pro를 살 때 한 번뿐</h3>
+          <p>라이선스 키에서 <em>활성화</em>를 누르면 Gumroad에 확인합니다. Gumroad가 받는 것은 키와 상품 번호이고 PDF는 아닙니다. 한 번 확인한 키는 1년 동안 오프라인에서도 동작합니다.</p>
+        </div>
+        <div class="principle">
+          <h3>설정은 내 컴퓨터에 남습니다</h3>
+          <p>언어, 테마, 라이선스 기록은 <code>chrome.storage.local</code>에 들어갑니다. 방문 기록도, 연 페이지 내용도, 광고 식별자도 읽지 않습니다.</p>
+        </div>
+      </div>
+      <p class="ladder-note" style="margin-top:18px">
+        전문은 <a href="../privacy.html">개인정보 처리방침</a>(한국어·영어)에 있고, 스토어 심사 전에 먼저 공개했습니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>무료, 결제 스위치는 하나</h2>
+        <p>합치기, 둘로 나누기, 썸네일 보기, 페이지 삭제·회전·순서 변경은 무료이고 그대로 무료로 남습니다. Pro는 첫 주가 지나면 사람들이 찾는 세 가지를 더합니다.</p>
+      </div>
+      <div class="ladder">
+        <article class="rung">
+          <span class="rung-kicker">무료</span>
+          <h3>매일 쓰는 작업</h3>
+          <p class="rung-price">0원</p>
+          <p>페이지 범위를 정해 합치기, 둘로 나누기, 페이지 썸네일, 삭제·회전·순서 변경, 되돌리기, 한국어·영어 화면.</p>
+        </article>
+        <article class="rung">
+          <span class="rung-kicker">Pro · 평생</span>
+          <h3>페이지 번호, 워터마크, 한 번에 ZIP</h3>
+          <p class="rung-price">9.99달러 1회</p>
+          <p>보내기 전에 페이지 번호를 찍고, 글자 워터마크를 얹고, 나눈 조각 전부를 ZIP 하나로 받습니다. 한 번 결제, 갱신 없음, 30일 환불, 키는 오프라인에서도 계속 동작합니다.</p>
+          <a class="rung-go" href="https://starlightseolab.gumroad.com/l/pdf-local-pro?utm_source=starlightweblab&amp;utm_medium=pdf-local-ko&amp;utm_campaign=pdf-local-pro-ko-rung&amp;utm_content=pdf-local-pro" rel="noopener">PDF Local Pro 보기 →</a>
+        </article>
+      </div>
+      <p class="ladder-note">
+        <a href="https://chromewebstore.google.com/detail/pdf-local-%E2%80%94-merge-split/jfopiglahfhdbkkbngjnkkmblonchoof" rel="noopener">크롬 웹스토어</a>에서
+        무료 확장을 설치한 뒤, Gumroad 영수증의 키를 <em>Activate</em> 칸에 붙이면 됩니다.
+        라이선스는 선택이라 사지 않아도 무료 기능은 하나도 멈추지 않습니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>무료와 Pro, 한 표로</h2>
+      </div>
+      <div class="split">
+        <div class="prose">
+          <table class="vs-table">
+            <thead>
+              <tr><th scope="col">무엇</th><th scope="col">무료</th><th scope="col">Pro · 9.99달러 1회</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">여러 PDF 합치기(순서·페이지 범위)</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">페이지 범위로 나누기</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">썸네일로 삭제·회전·순서 변경·되돌리기</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">나눈 조각 저장</th><td>조각마다 파일 하나</td><td>ZIP 하나로</td></tr>
+              <tr><th scope="row">페이지 번호</th><td>—</td><td>됩니다</td></tr>
+              <tr><th scope="row">글자 워터마크</th><td>—</td><td>됩니다</td></tr>
+              <tr><th scope="row">한국어 화면</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">파일이 서버로 나가는가</th><td>나가지 않음</td><td>나가지 않음</td></tr>
+              <tr><th scope="row">계정·광고·분석 도구</th><td>없음</td><td>없음</td></tr>
+            </tbody>
+          </table>
+          <p>지금 심사 중인 다음 버전에는 <strong>용량 줄이기, PDF↔이미지 변환, 암호 걸기·풀기</strong>를 넣어 두었습니다. 게시되면 이 페이지에서 알려 드리겠습니다. 지금 설치되는 버전에는 아직 없습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>약한 부분도 적어 둡니다</h2>
+        <p>사기 전에 알아야 할 것들입니다. 숨기고 팔면 첫 주문에 실망이 남습니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>데스크톱 크로미움 전용</h3>
+          <p>크롬·엣지·브레이브에서 동작하고, 파이어폭스와 사파리, 아이폰·안드로이드는 지원하지 않습니다. 크롬 확장이 모바일 크롬에 설치되지 않기 때문입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>큰 파일은 메모리를 씁니다</h3>
+          <p>파일 하나 120MB, 한 작업 200MB가 상한입니다. 200MB짜리 스캔본을 여러 개 한 번에 넣으면 브라우저가 느려집니다. 처리가 내 기기에서 일어나기 때문입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>글자를 고치는 도구는 아닙니다</h3>
+          <p>페이지를 다루는 도구이지 PDF 안의 문장을 편집하는 프로그램이 아닙니다. OCR도 없어서 스캔한 문서의 글자는 검색되지 않습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>설치 전에 많이 묻는 것들</h2>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>PDF가 어디로 업로드되나요?</h3>
+          <p>어디로도 올라가지 않습니다. 파일은 확장이 연 탭으로 읽혀 그 안에서 다시 쓰입니다. 받아 주는 서버도, 계정도, 분석 도구도 없습니다. 바깥 요청은 Pro 키를 활성화할 때의 라이선스 확인 한 번뿐입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>무료인가요?</h3>
+          <p>합치기, 나누기, 페이지 정리, 되돌리기는 무료이고 그대로 무료로 남습니다. Pro는 페이지 번호·워터마크·ZIP 하나 받기를 더합니다. 구독이 아니고, 무료 기능이 잠기지 않습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>휴대폰에서도 되나요?</h3>
+          <p>지금은 안 됩니다. 데스크톱 크롬·엣지·브레이브 전용입니다. 급하면 컴퓨터에서 하시는 편이 안전합니다 — 이 한계는 대신 채워 드릴 수 없습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>어떤 파일까지 열리나요?</h3>
+          <p>일반 PDF는 파일당 120MB, 한 작업 200MB까지 됩니다. 암호가 걸린 PDF는 열리지 않고 비밀번호 입력으로 넘어갑니다. 스캔본은 그림이라 글자 편집·검색은 되지 않습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>합치면 원본과 달라지나요?</h3>
+          <p>페이지에 이미 있는 내용은 다시 그리지 않고 옮깁니다. 서체·도형·링크가 원본 그대로 남습니다. 다만 문서에 걸린 전자서명은 합치는 과정에서 유지되지 않으니 서명본은 따로 보관하세요.</p>
+        </div>
+        <div class="principle">
+          <h3>회사 문서를 넣어도 되나요?</h3>
+          <p>파일이 기기를 떠나지 않으므로 서버 사본이 남지 않습니다. 다만 이 확장은 회사 보안 규정을 대신 판단해 주지 않습니다. 사내에서 정한 도구가 따로 있다면 그쪽이 우선입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>설정은 어디에 저장되나요?</h3>
+          <p>언어·테마·라이선스 기록이 확장 저장소(<code>chrome.storage.local</code>)에 들어갑니다. 방문 기록, 페이지 내용, 광고 식별자는 읽지 않고, 어떤 사이트에도 접근 권한을 요청하지 않습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>Pro는 어떻게 쓰고, 환불은 되나요?</h3>
+          <p>무료 확장을 먼저 설치하고 Gumroad 영수증의 키를 <em>Activate</em> 칸에 붙이면 됩니다. 9.99달러 1회 결제에 갱신이 없고, 30일 안에는 이유를 묻지 않고 환불해 드립니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-brand">
+        <strong>Starlight Web Lab</strong> — 운송 등급·미국 수입 관세 계산기, AI 검색용 구조화 데이터,
+        그리고 PDF Local·Image Local을 만드는 1인 작업실입니다.
+        <span class="fine">정적 페이지, 계정 없음, 추적 없음, 업로드 없음.</span>
+      </p>
+      <nav class="footer-links" aria-label="푸터">
+        <a href="../../">홈</a>
+        <a href="../../#tools">도구</a>
+        <a href="https://starlightseolab.gumroad.com/l/pdf-local-pro?utm_source=starlightweblab&amp;utm_medium=pdf-local-ko&amp;utm_campaign=pdf-local-pro-ko-footer&amp;utm_content=pdf-local-pro" rel="noopener">PDF Local Pro</a>
+        <a href="../" lang="en" hreflang="en">English</a>
+        <a href="../../image-local/ko/">사진 도구(한국어)</a>
+        <a href="../../nara/">낙찰 레이더</a>
+        <a href="../privacy.html">개인정보</a>
+        <a href="../../terms.html">이용약관·환불</a>
+        <a href="../../sitemap.xml">사이트맵</a>
+      </nav>
+    </div>
+    <p class="footer-note">
+      © 2026 Starlight Web Lab. 이 사이트의 일부 링크는 제휴 링크입니다: 그 링크로 구매하시면 저희가 수수료를
+      받을 수 있으며, 지불하시는 가격은 달라지지 않습니다.
+    </p>
+  </div>
+</footer>
+
+<script src="/gumroad-tag.js?v=1" defer></script>
+</body>
+</html>
