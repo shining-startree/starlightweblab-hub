@@ -134,6 +134,8 @@
     var q = f.q.trim().toLowerCase();
     for (var i = 0; i < state.items.length; i++) {
       var it = state.items[i];
+      var ee = dt(it.e);
+      if (ee && ee < now()) continue; // 이미 마감된 물건은 보이지 않게
       if (f.k && it.k !== f.k) continue;
       if (f.sd && it.sd !== f.sd) continue;
       if (f.u3 && it.u3 !== f.u3) continue;
