@@ -172,6 +172,7 @@ h1.hero-title em { font-style: normal; color: var(--teal-400); }
 /* 마감 타이머 리스트(히어로 우측) */
 .ticker { padding: 10px 8px 8px; }
 .ticker .row {
+  overflow: hidden;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
   padding: 9px 8px; border-radius: var(--rad-md);
 }
@@ -184,7 +185,7 @@ h1.hero-title em { font-style: normal; color: var(--teal-400); }
 }
 .dday.now { background: var(--color-hot-soft); color: var(--color-hot); border-color: rgba(255, 122, 138, 0.3); }
 .dday.later { background: var(--color-surface-sunken); color: var(--color-text-muted); border-color: var(--color-border); }
-.ticker .nm { font-size: var(--type-sm); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticker .nm { min-width: 0; font-size: var(--type-sm); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticker .pr { font-size: var(--type-xs); color: var(--color-text-muted); font-family: var(--mono); white-space: nowrap; flex: none; }
 
 /* ── 탐색기 ───────────────────────────────────────────── */
