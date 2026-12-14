@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진 용량 줄이기 · GPS 위치정보 삭제 — 업로드 없이 브라우저에서 | Image Local</title>
+<meta name="description" content="핸드폰 사진을 이 브라우저 안에서만 압축·리사이즈하고 EXIF·GPS 위치정보를 지웁니다. 업로드 없음, 회원가입 없음, 일일 한도 없음. HEIC 변환과 스마트스토어·쿠팡 규격 프리셋까지. 무료, Pro는 9.99달러 1회.">
+<link rel="canonical" href="https://starlightweblab.com/image-local/ko/">
+<link rel="alternate" hreflang="ko" href="https://starlightweblab.com/image-local/ko/">
+<link rel="alternate" hreflang="en" href="https://starlightweblab.com/image-local/">
+<link rel="alternate" hreflang="x-default" href="https://starlightweblab.com/image-local/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0B1E3A">
+<meta name="author" content="Starlight Web Lab">
+<meta name="impact-site-verification" value="606f5f28-8494-4f7e-98cb-6f15bf0e3378">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Starlight Web Lab">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="사진 용량 줄이기·위치정보 삭제 — 업로드 없이 브라우저에서">
+<meta property="og:description" content="사진을 끌어다 놓으면 WebP/JPEG/PNG로 줄이고 GPS·기기 정보를 지웁니다. 100% 기기 안에서 처리, 일일 한도 없음.">
+<meta property="og:url" content="https://starlightweblab.com/image-local/ko/">
+<meta property="og:image" content="https://starlightweblab.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Image Local — 브라우저에서만 도는 이미지 변환·압축 도구">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="사진 용량 줄이기 + GPS 지우기, 업로드 없이">
+<meta name="twitter:description" content="브라우저 탭 안에서 변환·리사이즈·EXIF 제거. 회원가입도, 일일 한도도 없습니다.">
+<meta name="twitter:image" content="https://starlightweblab.com/og-image.png">
+
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../../favicon-192.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css?v=8">
+<link rel="stylesheet" href="../image-local.css?v=6">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://starlightweblab.com/image-local/ko/#app",
+      "name": "Image Local",
+      "url": "https://starlightweblab.com/image-local/ko/",
+      "inLanguage": "ko",
+      "applicationCategory": "MultimediaApplication",
+      "applicationSubCategory": "이미지 변환·압축",
+      "operatingSystem": "웹 브라우저가 있으면 어디서나",
+      "isAccessibleForFree": true,
+      "browserRequirements": "자바스크립트와 Canvas API 필요",
+      "description": "사진을 WebP·JPEG·PNG로 변환하고, 가로·세로·긴 변·퍼센트로 리사이즈하고, 목표 용량까지 압축하며, 아이폰 HEIC 사진을 변환하고, 흰 배경을 투명하게 만들고, EXIF·GPS·기기 정보를 지우는 브라우저 전용 도구입니다. 파일은 탭 안에서 읽고 다시 쓰기 때문에 어디로도 업로드되지 않습니다.",
+      "featureList": [
+        "한 번에 여러 장을 WebP·JPEG·PNG로 변환 (원본 형식 유지 선택 가능)",
+        "목표 용량(500KB, 1MB, 직접 입력)까지 압축 — 품질을 먼저 찾고 필요할 때만 픽셀을 줄임",
+        "실제 결과 파일로 전/후를 나눠 비교, 바이트 수와 절감률 표시",
+        "아이폰 HEIC·HEIF 사진을 탭 안에서 디코딩해 변환",
+        "스마트스토어·쿠팡·아마존·Shopify·Etsy·인스타그램·유튜브 썸네일 규격 프리셋",
+        "흰색·단색 상품 배경을 가장자리 색 기준으로 투명하게 (모델 다운로드 없음)",
+        "가로·세로·긴 변·퍼센트·플랫폼 프리셋으로 리사이즈",
+        "모든 출력에서 EXIF·GPS·기기·XMP 제거",
+        "배치 전체를 ZIP 하나로 내려받기 (Pro)",
+        "플랫폼 프리셋과 문구 워터마크 (Pro)",
+        "업로드 없음, 회원가입 없음, 일일 한도 없음, 분석 스크립트 없음"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "브라우저에서 무료로 씁니다. 평생 Pro 라이선스는 Gumroad에서 9.99달러 1회 결제입니다."
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Starlight Web Lab",
+        "url": "https://starlightweblab.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://starlightweblab.com/image-local/ko/#faq",
+      "inLanguage": "ko",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "사진이 어디로 업로드되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "어디로도 올라가지 않습니다. 사진은 브라우저 탭으로 읽혀 캔버스에 그려지고 그 안에서 다시 인코딩됩니다. 받아 주는 서버가 없고, 계정도 분석 도구도 없습니다. 페이지가 바깥으로 요청하는 경우는 Pro 키를 '활성화'할 때의 라이선스 확인 한 번뿐이고, 그때도 키와 상품 번호만 가며 사진은 가지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "변환하면 정말 GPS 위치정보가 지워지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 출력 파일은 새 캔버스의 픽셀만으로 다시 쓰기 때문에 EXIF, GPS 좌표, 기기 이름, 촬영 시각, XMP가 따라가지 않습니다. 원본 파일은 손대지 않고, 지워진 사본이 새로 내려받아집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "한 번에 몇 장까지 되고, 일일 한도가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일일 한도는 없습니다. 세는 서버가 없기 때문입니다. 실제 한도는 이 기기이고, 사진 한 장은 한 변 12,000픽셀 또는 8,000만 화소까지 처리합니다. 메모리 8GB 데스크톱 브라우저라면 핸드폰 사진 몇백 장을 한 번에 돌릴 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "사진을 1MB 이하로 맞출 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "됩니다. 목표 용량을 고르면 실제 파일 바이트가 들어올 때까지 다시 인코딩합니다. 품질을 먼저 찾고, 품질만으로 안 되면 그때 픽셀을 줄입니다. 각 줄에 품질·최종 크기·목표 달성 여부가 표시됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "아이폰 HEIC 사진도 열리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 브라우저가 HEIC를 못 읽는 환경에서는 이 사이트가 1.35MB짜리 HEIC 디코더를 한 번만 받아 탭 안에서 변환합니다. 그 뒤로는 같은 과정을 거쳐 GPS와 기기 정보가 지워진 WebP·JPEG·PNG로 나옵니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "9.99달러 Pro에는 무엇이 더 붙나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "배치 전체를 ZIP 하나로 묶는 버튼, 플랫폼 프리셋(스마트스토어·쿠팡·아마존·Shopify·Etsy·블로그·SNS·메일), 이 브라우저에 저장되는 사용자 프리셋, 모든 사진에 들어가는 문구 워터마크입니다. 변환·리사이즈·메타데이터 제거·낱개 다운로드는 계속 무료이고, 체험 기간이나 만료되는 기능은 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "스마트스토어·쿠팡 상품 사진 규격도 맞출 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pro의 플랫폼 프리셋으로 스마트스토어 1000×1000 JPEG, 쿠팡 상품 1000×1000 JPEG, 아마존 2000×2000, Shopify 2048×2048 WebP, Etsy 2000×2000을 한 번에 적용합니다. 무료 쪽에서도 가로·세로·긴 변·퍼센트로 같은 크기를 직접 맞출 수 있습니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<aside class="launch-strip" id="launchStrip" aria-label="Product Hunt 런치">
+  <a class="wrap launch-strip-inner" href="https://www.producthunt.com/products/image-local?utm_source=starlightweblab&amp;utm_medium=launch_strip_ko" rel="noopener">
+    <span class="launch-dot" aria-hidden="true"></span>
+    <span><strong>오늘 Image Local이 Product Hunt에 올라와 있습니다.</strong> <span class="launch-sub">12월 14일 하루 동안 첫 화면 — 업보트 한 번이 순위를 지킵니다.</span></span>
+    <span class="launch-cta"><span class="launch-cta-label">런치 보기</span> <span aria-hidden="true">→</span></span>
+  </a>
+</aside>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../../">
+      <img class="brand-mark" src="../../favicon.svg" alt="" width="28" height="28">
+      <span>Starlight Web Lab<small>무료 도구</small></span>
+    </a>
+    <nav class="site-nav" aria-label="사이트">
+      <a href="../../#tools">도구</a>
+      <a href="#app">도구 열기</a>
+      <a href="#pro" class="hide-sm">Pro</a>
+      <a href="#how" class="hide-sm">작동 방식</a>
+      <a href="../" lang="en" hreflang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="ph-thanks" id="phThanks" hidden>
+        <p><strong>Product Hunt에서 오셨군요, 고맙습니다.</strong> 첫 화면에 있는 게 오늘 하루뿐이라 업보트 하나가 두 배로 셉니다. 파일이 말을 안 들으면 형식만 한 줄 적어 주세요, 여기서 고치겠습니다.
+          <a href="https://www.producthunt.com/products/image-local?utm_source=starlightweblab&amp;utm_medium=ph_thanks_ko" rel="noopener">런치로 돌아가기 →</a></p>
+      </div>
+      <span class="eyebrow">Image Local · 무료 · 이 탭 안에서 실행</span>
+      <h1>폴더째 끌어다 놓으면 <em>더 작아지고, 위치가 지워진</em> 사진이 나옵니다.</h1>
+      <p class="lede"><strong>서버 업로드 없음 — 사진은 이 기기 안에서만 처리됩니다.</strong>
+        만든 사람은 찬별입니다. 핸드폰 사진에는 찍은 위치·기기·시각이 같이 들어가고, 업로드식 변환 사이트는
+        그 정보까지 함께 받습니다. 이 도구는 탭 안에서 형식을 바꾸고 크기를 줄이고 EXIF·GPS를 지웁니다.
+        실측 3200×2400 사진 <b>215KB → 14KB(−93%)</b>.</p>
+      <ul class="proof">
+        <li><b>215 KB → 14 KB</b><span>3200×2400 사진 실측, −93%</span></li>
+        <li><b>1 MB 이하</b><span>목표만 고르면 품질 → 픽셀 순서로 맞춰 줍니다</span></li>
+        <li><b>EXIF 0개</b><span>GPS·기기·촬영 시각을 모든 출력에서 제거</span></li>
+        <li><b>한도 없음</b><span>회원가입도, 대기열도, 일일 제한도 없음</span></li>
+      </ul>
+      <p class="avail-note">
+        파일은 탭 밖으로 나가지 않습니다. 개발자 도구의 네트워크 탭을 열어 두고 한 배치를 돌려 보세요.
+        바깥으로 나가는 요청은 0건입니다.
+      </p>
+      <figure class="hero-shot">
+        <img src="../hero-shot.webp" width="1600" height="900"
+             alt="실제 배치를 돌린 Image Local 화면: 사진 6장, 원본 1.18MB, 결과 225KB, −81%, 오른쪽에 형식·품질·리사이즈 설정."
+             loading="lazy" decoding="async">
+        <figcaption>실제 사진 6장을 돌린 화면입니다. 1.18MB → 225KB(−81%), WebP 품질 82,
+          모든 출력에서 EXIF·GPS·기기 정보가 빠졌습니다.</figcaption>
+      </figure>
+      <figure class="hero-video">
+        <video id="demoVideo" controls preload="none" playsinline muted
+               poster="../demo-poster.webp" width="1280" height="720"
+               aria-label="Image Local 한 배치를 30초로 담은 화면 녹화">
+          <source src="../demo-30s.mp4" type="video/mp4">
+          <p>이 브라우저에서는 영상을 재생할 수 없습니다. <a href="../demo-30s.mp4">30초 MP4 내려받기</a> (2.4MB).</p>
+        </video>
+        <figcaption>이 페이지에서 한 배치를 30초로 줄인 화면입니다. 사진 6장을 넣고, WebP 품질 82로
+          목표 용량에 맞추고, 모든 출력에서 EXIF·GPS 블록이 사라지는 과정.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="app">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>도구</h2>
+        <p>아래 일은 전부 이 컴퓨터에서 일어납니다. 탭을 닫으면 메모리에 있던 작업본도 함께 사라집니다.</p>
+      </div>
+
+      <div class="il-app">
+
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" multiple>
+          <div class="dropzone-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+              <circle cx="8.5" cy="9.5" r="1.6"></circle>
+              <path d="M4 17l4.5-4.5 3.5 3.5 2.5-2.5L20 18"></path>
+            </svg>
+          </div>
+          <h2>사진을 여기로 끌어다 놓으세요</h2>
+          <p>JPEG, PNG, WebP, GIF, AVIF, BMP, 그리고 아이폰 HEIC까지 — HEIC는 거부하지 않고 여기서 직접
+            디코딩합니다. 한 번에 몇 장이든 괜찮습니다. 파일은 업로드되지 않고, 이 탭이 디스크에서 읽습니다.</p>
+          <div class="dropzone-actions">
+            <button type="button" class="il-btn primary" id="pickBtn">사진 선택</button>
+            <button type="button" class="il-btn ghost" id="clearBtn" disabled>목록 비우기</button>
+          </div>
+        </div>
+
+        <div class="il-grid">
+
+          <div class="il-panel">
+            <div class="il-panel-head">
+              <h3>파일</h3>
+              <div class="file-actions">
+                <button type="button" class="il-btn small" id="convertBtn" disabled>설정 다시 적용</button>
+                <button type="button" class="il-btn small primary" id="zipBtn" disabled>
+                  일괄 ZIP 내려받기 <span class="zip-tag" id="zipLock">Pro</span>
+                </button>
+              </div>
+            </div>
+            <div class="summary" id="summary" hidden>
+              <span><b id="sumCount">0</b>장</span>
+              <span>원본 <b id="sumIn">—</b></span>
+              <span>결과 <b id="sumOut">—</b></span>
+              <span id="sumSaveWrap">절감 <b id="sumSave">—</b></span>
+              <span id="sumState"></span>
+            </div>
+            <div class="il-upsell" id="zipUpsell" hidden>
+              <p><strong>배치 전체를 ZIP 하나로 묶는 게 Pro 쪽입니다.</strong> 9.99달러 1회 결제에 구독은 없습니다: 변환된 사진 전부를 한 파일로, 플랫폼 프리셋과 워터마크까지. 변환·리사이즈·목표 용량·낱개 다운로드는 계속 무료입니다.</p>
+              <div class="il-upsell-actions">
+                <a class="il-btn primary small" id="zipUpsellBuy" href="https://starlightseolab.gumroad.com/l/image-local-pro" rel="noopener">Pro 구매 — $9.99 →</a>
+                <button type="button" class="il-btn small ghost" id="zipUpsellKey">이미 키가 있습니다</button>
+                <button type="button" class="il-btn small ghost" id="zipUpsellClose">나중에</button>
+              </div>
+            </div>
+            <ul class="file-list" id="fileList"></ul>
+            <p class="il-heic" id="heicHint" hidden>
+              <strong>이 HEIC는 열리지 않았습니다.</strong> HEIC 디코더는 이 사이트가 주는 1.35MB짜리
+              스크립트이고 한 번만 받습니다. 브라우저가 이것을 막았다면 여기서는 읽을 수 없습니다 —
+              어디로도 업로드되지 않았습니다. 새로고침을 해 보시고, 아이폰이라면 <b>설정 → 카메라 →
+              포맷 → 높은 호환성</b>으로 바꾸면 새 사진부터 JPEG로 찍힙니다.
+            </p>
+            <div class="empty" id="emptyState">아직 사진이 없습니다. 위에 끌어다 놓으면 변환되는 대로 목록이 채워집니다.</div>
+
+            <div class="compare" id="compare" hidden>
+              <div class="compare-head">
+                <div>
+                  <h3>전 / 후</h3>
+                  <span class="compare-name" id="compareName">—</span>
+                </div>
+                <div class="zoom" role="group" aria-label="비교 화면 확대">
+                  <button type="button" data-zoom="1" aria-pressed="true">1&times;</button>
+                  <button type="button" data-zoom="2" aria-pressed="false">2&times;</button>
+                  <button type="button" data-zoom="4" aria-pressed="false">4&times;</button>
+                </div>
+              </div>
+              <div class="compare-stage" id="compareStage" style="--split:50;--zoom:1;--px:0px;--py:0px">
+                <div class="cmp-layer cmp-before"><img id="cmpBeforeImg" alt="원본 파일"></div>
+                <div class="cmp-layer cmp-after"><img id="cmpAfterImg" alt="변환된 파일"></div>
+                <span class="cmp-tag cmp-tag-left">원본</span>
+                <span class="cmp-tag cmp-tag-right">결과</span>
+                <div class="cmp-handle" id="cmpHandle" role="slider" tabindex="0"
+                     aria-label="전/후 경계 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <span aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="compare-stats" id="compareStats"></div>
+              <p class="hint compare-hint">손잡이를 끌거나, 손잡이를 눌러 ← → 로 움직이세요. 오른쪽이 실제로 내려받을 파일이고, 픽셀은 같습니다.</p>
+            </div>
+          </div>
+
+          <aside class="il-panel">
+            <div class="il-panel-head">
+              <h3>설정</h3>
+              <span class="badge-pro" id="proBadge" hidden>Pro</span>
+            </div>
+            <div class="il-body">
+
+              <div class="setting pro-field" id="presetField">
+                <label for="preset">플랫폼 프리셋</label>
+                <select id="preset">
+                  <option value="">없음 — 직접 맞추기</option>
+                </select>
+                <span class="pro-tag" id="presetTag">PRO</span>
+                <p class="hint" id="presetHint">스마트스토어·쿠팡·아마존·Shopify·Etsy·블로그·SNS·메일 규격을 한 번에 적용합니다.</p>
+                <div class="row-2" style="margin-top:6px">
+                  <input type="text" id="presetName" maxlength="40" placeholder="지금 설정을 이름 붙여 저장…" disabled aria-label="사용자 프리셋 이름">
+                  <button type="button" class="il-btn small" id="savePresetBtn" disabled>프리셋 저장</button>
+                </div>
+                <button type="button" class="il-btn small ghost" id="deletePresetBtn" hidden>이 프리셋 삭제</button>
+              </div>
+
+              <div class="setting">
+                <label for="format">출력 형식</label>
+                <select id="format">
+                  <option value="webp">WebP — 가장 작음</option>
+                  <option value="jpeg">JPEG — 어디서나 열림</option>
+                  <option value="png">PNG — 투명도 유지, 용량 큼</option>
+                  <option value="keep">원본 형식 유지</option>
+                </select>
+              </div>
+
+              <div class="setting">
+                <label for="quality">품질</label>
+                <div class="range-row">
+                  <input type="range" id="quality" min="40" max="100" step="1" value="82">
+                  <output id="qualityOut">82</output>
+                </div>
+                <p class="hint">WebP와 JPEG에만 적용됩니다. PNG는 무손실이라 이 값을 쓰지 않습니다.</p>
+              </div>
+
+              <div class="setting setting-free" id="targetField">
+                <label for="targetSize">목표 용량 <span class="free-tag">무료</span></label>
+                <select id="targetSize">
+                  <option value="">끔 — 품질 슬라이더 사용</option>
+                  <option value="2097152">2 MB 이하</option>
+                  <option value="1048576">1 MB 이하</option>
+                  <option value="512000">500 KB 이하</option>
+                  <option value="307200">300 KB 이하</option>
+                  <option value="204800">200 KB 이하</option>
+                  <option value="102400">100 KB 이하</option>
+                  <option value="custom">직접 입력…</option>
+                </select>
+                <div class="input-wrap target-custom" id="targetCustomWrap" hidden>
+                  <input type="number" id="targetCustom" min="10" max="200000" step="10" value="500" inputmode="numeric" aria-label="직접 입력 목표 용량(KB)">
+                  <span class="unit">KB</span>
+                </div>
+                <p class="hint" id="targetHint">실제 바이트가 목표에 들어올 때까지 품질을 먼저 찾고, 그래도 안 되면 픽셀을 줄입니다. 결과 줄에 어느 쪽을 바꿨는지 그대로 적힙니다.</p>
+              </div>
+
+              <div class="setting">
+                <label for="resizeMode">리사이즈</label>
+                <select id="resizeMode">
+                  <option value="none">안 함 — 픽셀 크기 유지</option>
+                  <option value="longest">긴 변 기준</option>
+                  <option value="width">가로 기준</option>
+                  <option value="height">세로 기준</option>
+                  <option value="percent">원본 대비 %</option>
+                </select>
+              </div>
+
+              <div class="setting row-2" id="resizeValueWrap" hidden>
+                <div>
+                  <label for="resizeValue" id="resizeValueLabel">픽셀</label>
+                  <input type="number" id="resizeValue" min="1" step="1" value="1600" inputmode="numeric">
+                </div>
+                <div>
+                  <span class="label">늘리지 않음</span>
+                  <label class="check"><input type="checkbox" id="noUpscale" checked> 작은 사진은 그대로</label>
+                </div>
+              </div>
+
+              <div class="setting setting-free" id="bgField">
+                <span class="label">상품 배경 <span class="free-tag">무료</span></span>
+                <label class="check"><input type="checkbox" id="bgRemove"> 흰색·단색 배경을 투명하게</label>
+                <div class="range-row" id="bgTolWrap" hidden>
+                  <input type="range" id="bgTolerance" min="0" max="100" step="1" value="35" aria-label="배경 지우기 허용 범위">
+                  <output id="bgTolOut">35</output>
+                </div>
+                <p class="hint">가장자리 색이 합의한 색을 읽어, 테두리에 붙은 배경만 지우고 경계선을 부드럽게 다듬습니다. 모델 다운로드도, 업로드도 없습니다. JPEG에는 투명도가 없어서 출력은 PNG(또는 WebP)가 됩니다.</p>
+              </div>
+
+              <div class="setting pro-field" id="watermarkField">
+                <label for="watermark">워터마크 문구</label>
+                <input type="text" id="watermark" maxlength="60" placeholder="판매금지 · 샘플" disabled>
+                <span class="pro-tag" id="watermarkTag">PRO</span>
+                <div class="row-2" style="margin-top:8px">
+                  <select id="watermarkPos" disabled>
+                    <option value="bottom-right">오른쪽 아래</option>
+                    <option value="bottom-left">왼쪽 아래</option>
+                    <option value="top-right">오른쪽 위</option>
+                    <option value="top-left">왼쪽 위</option>
+                    <option value="center">가운데</option>
+                    <option value="tiled">사진 전체에 반복</option>
+                  </select>
+                  <span></span>
+                </div>
+              </div>
+
+              <div class="setting">
+                <span class="label">메타데이터</span>
+                <p class="hint"><strong>EXIF·GPS·기기·XMP는 항상 지웁니다.</strong> 출력은 새 캔버스의
+                  픽셀만으로 쓰기 때문에, 지워진 사본에 원본의 메타데이터가 남을 자리가 없습니다.
+                  깜빡하고 켜 두어야 하는 스위치가 없습니다.</p>
+              </div>
+
+              <p class="hint" id="runHint">설정은 목록의 모든 사진에 적용되고, 하나를 바꾸면 배치가 다시 변환됩니다.</p>
+            </div>
+          </aside>
+
+        </div>
+
+        <p class="price-line">
+          <span><b>무료</b> — 변환, 리사이즈, 목표 용량, HEIC, 배경 지우기, 메타데이터 제거, 장수 제한 없음.</span>
+          <span><b>Pro 9.99달러 1회</b> — 배치 전체 ZIP, 플랫폼 프리셋, 사용자 프리셋, 워터마크.</span>
+          <a href="#pro">무료와 Pro 비교 →</a>
+        </p>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>왜 ‘로컬’이 이 도구의 전부인가</h2>
+        <p>사진에는 그림 말고도 정보가 붙어 있습니다. 어디서 찍었는지, 무슨 폰으로 찍었는지, 언제인지. 사진을 업로드받는 변환 사이트는 그 정보까지 함께 받습니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>파일이 탭을 떠나지 않습니다</h3>
+          <p>읽기, 리사이즈, 다시 인코딩이 모두 브라우저 안에서 일어납니다. 탭을 닫으면 작업본은 메모리에서 사라지고, 나중에 지워 달라고 할 서버 대기열도 없습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>메타데이터는 숨기지 않고 버립니다</h3>
+          <p>EXIF, GPS 좌표, 기기 이름, 촬영 시각, XMP를 출력에 복사하지 않습니다. 새 캔버스를 픽셀로만 인코딩하기 때문에 새 파일에는 새어 나갈 메타데이터 블록 자체가 없습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>바깥 요청은 Pro를 살 때 한 번뿐</h3>
+          <p>키를 <em>활성화</em>하면 Gumroad에 확인합니다. Gumroad가 받는 것은 키와 상품 번호이고 사진은 아닙니다. 한 번 확인한 키는 1년 동안 오프라인에서도 동작합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>한 번에 하는 세 가지 일</h2>
+        <p>원래라면 업로드하고, 기다리고, 다운로드 링크를 받고, 일일 할당량에 막히던 일입니다.</p>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>변환</h3>
+          <p>웹에는 WebP, 어디서나 열려야 하면 JPEG, 투명도가 필요하면 PNG — 또는 형식을 그대로 두고 크기만 줄입니다. 한 배치 안에 형식이 섞여도 되고, 파일마다 맞는 확장자로 나옵니다.</p>
+        </div>
+        <div class="principle">
+          <h3>리사이즈</h3>
+          <p>가로, 세로, 긴 변, 퍼센트로 줄입니다. ‘늘리지 않음’이 기본으로 켜져 있어 작은 사진이 흐릿하게 커지지 않습니다. Pro는 스마트스토어·쿠팡 같은 플랫폼이 실제로 요구하는 크기를 붙여 줍니다.</p>
+        </div>
+        <div class="principle">
+          <h3>정리</h3>
+          <p>모든 출력에서 EXIF·GPS·기기 정보가 빠지고, 디스크의 원본은 그대로 둡니다. 올리는 것은 지워진 사본이고, 보관하는 원본에는 원래 정보가 남아 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>무료, 결제 스위치는 하나</h2>
+        <p>변환·리사이즈·메타데이터 제거·낱개 다운로드는 무제한 무료이고 체험 시계도 없습니다. Pro는 사진이 마흔 장쯤 되는 날을 위한 쪽입니다.</p>
+      </div>
+
+      <div class="split">
+        <div class="prose">
+          <table class="vs-table">
+            <thead>
+              <tr><th scope="col">무엇</th><th scope="col">무료</th><th scope="col">Pro · 9.99달러 1회</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">WebP / JPEG / PNG 변환</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">목표 용량으로 압축(1MB·500KB·직접 입력)</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">전/후 나눠 비교</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">아이폰 HEIC / HEIF 입력</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">흰색·단색 배경 투명하게</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">가로·세로·긴 변·퍼센트 리사이즈</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">EXIF·GPS·기기 정보 제거</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">배치당 / 하루 장수</th><td>제한 없음</td><td>제한 없음</td></tr>
+              <tr><th scope="row">낱개 다운로드</th><td>됩니다</td><td>됩니다</td></tr>
+              <tr><th scope="row">배치 전체를 ZIP 하나로</th><td>—</td><td>됩니다</td></tr>
+              <tr><th scope="row">플랫폼 프리셋(스마트스토어·쿠팡·아마존·Shopify·Etsy·인스타·유튜브)</th><td>—</td><td>됩니다</td></tr>
+              <tr><th scope="row">이 브라우저에 저장되는 사용자 프리셋</th><td>—</td><td>됩니다</td></tr>
+              <tr><th scope="row">모든 사진에 문구 워터마크</th><td>—</td><td>됩니다</td></tr>
+            </tbody>
+          </table>
+
+          <h3 style="margin-top:26px">9.99달러로 사는 것</h3>
+          <p>한 번 결제, 갱신 없음, 해지할 것도 없습니다. 무료 쪽만으로도 일주일에 몇 장은 충분히 처리됩니다. 라이선스는 배치가 마흔 장이 되어 ZIP·플랫폼 규격·워터마크가 한 시간을 아껴 주는 날을 위한 것입니다. 설명은 여기까지입니다 — 쓰시는 방식과 맞지 않으면 영수증에 30일 안에 답장해 주세요, 환불하겠습니다.</p>
+
+          <h3>무료가 무료인 이유</h3>
+          <p>돌려도 부담 없는 정적 페이지이고, 무료 쪽은 제가 한두 장 처리할 때 직접 쓰는 부분입니다. Pro 쪽은 일주일이 걸린 부분 — 플랫폼별 프리셋, ZIP, 워터마크 — 이라 그쪽만 값을 받습니다. 업그레이드를 재촉하려고 무료에서 무언가를 빼 두지는 않았습니다. 변환·리사이즈·메타데이터 제거·낱개 다운로드는 계속 무제한입니다.</p>
+
+          <h3>미리 밝히는 한계</h3>
+          <ul>
+            <li>사진 한 장은 한 변 12,000픽셀 또는 8,000만 화소까지입니다. 더 큰 파일은 조용히 줄이지 않고 이유를 적어 거절합니다.</li>
+            <li>목표 용량은 실제 바이트가 들어올 때까지 다시 인코딩해 맞춥니다 — 사진당 최대 16회, 그래서 큰 사진은 단순 변환보다 몇 초 더 걸립니다.</li>
+            <li>HEIC 디코더는 이 사이트에서 처음 한 번 받는 1.35MB 스크립트이고 그 뒤로는 캐시됩니다. 이 페이지가 내려받는 것은 그것뿐입니다.</li>
+            <li>배경 지우기는 규칙대로 동작합니다. 가장자리에 붙은 단색 배경만 지우고 나머지는 건드리지 않습니다. 머리카락, 유리, 그림자까지 하는 도구가 아닙니다.</li>
+            <li>색 프로파일은 sRGB로 변환됩니다. 브라우저 캔버스가 그리는 색 공간이기 때문입니다.</li>
+            <li>움직이는 GIF·WebP는 첫 프레임만 남습니다.</li>
+            <li>라이선스는 브라우저 안에서 하는 확인입니다. 정직한 구매자를 정직하게 유지할 뿐, 작정하고 우회하는 사람까지 막지는 못합니다.</li>
+          </ul>
+        </div>
+
+        <aside class="card-panel">
+          <div class="license-box" id="licenseBox">
+            <h4>Pro 라이선스</h4>
+            <p id="licenseCopy">Gumroad 영수증에 있는 키를 붙여 넣으세요. Gumroad에서 한 번 확인한 뒤 이 브라우저에만 보관합니다.</p>
+            <div class="license-row" id="licenseRow">
+              <input type="text" id="licenseInput" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" spellcheck="false" aria-label="Pro 라이선스 키">
+              <button type="button" class="il-btn primary small" id="activateBtn">활성화</button>
+            </div>
+            <div class="license-msg" id="licenseMsg" role="status"></div>
+            <div class="pro-active" id="proActive" hidden>
+              <span>이 브라우저에서 Pro가 켜져 있습니다.</span>
+              <button type="button" class="il-btn small ghost" id="deactivateBtn">키 삭제</button>
+            </div>
+          </div>
+          <p class="hint" style="margin-top:14px">
+            아직 키가 없으신가요? <a href="https://starlightseolab.gumroad.com/l/image-local-pro" rel="noopener">Image Local Pro — 9.99달러, 평생 →</a>
+          </p>
+          <p class="hint" style="margin-top:8px">30일 환불, 영수증에서 바로 신청합니다. 문의: <a href="mailto:hello@starlightweblab.com?subject=Image%20Local%20(KO)">hello@starlightweblab.com</a>.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>사진을 넣기 전에 많이 묻는 것들</h2>
+      </div>
+      <div class="principles">
+        <div class="principle">
+          <h3>사진이 어디로 업로드되나요?</h3>
+          <p>어디로도 올라가지 않습니다. 파일은 이 탭으로 읽혀 캔버스에 그려지고 그 안에서 인코딩됩니다. 받아 주는 서버도, 계정도, 분석 도구도 없습니다. 바깥 요청은 키를 활성화할 때의 라이선스 확인 한 번뿐입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>변환하면 정말 GPS가 지워지나요?</h3>
+          <p>네. 출력은 새 캔버스의 픽셀로만 쓰기 때문에 EXIF, GPS 좌표, 기기 이름, 촬영 시각, XMP가 따라가지 않습니다. 원본 파일은 건드리지 않고, 지워진 사본이 새로 내려받아집니다.</p>
+        </div>
+        <div class="principle">
+          <h3>한 번에 몇 장까지 되나요?</h3>
+          <p>일일 한도도 업로드 상한도 없습니다. 한도는 이 기기입니다. 사진 한 장은 한 변 12,000픽셀 또는 8,000만 화소까지, 장수는 탭의 메모리가 버티는 만큼입니다. 데스크톱 브라우저라면 핸드폰 사진 몇백 장을 한 번에 처리합니다.</p>
+        </div>
+        <div class="principle">
+          <h3>사진을 1MB 이하로 맞출 수 있나요?</h3>
+          <p>됩니다. 목표를 고르면 실제 파일이 들어올 때까지 다시 인코딩합니다. 품질을 먼저 찾고, 꼭 필요할 때만 픽셀을 줄입니다. 결과 줄과 비교 패널이 어느 쪽을 바꿨는지 알려 주니, 해상도가 왜 작아졌는지 짐작할 일이 없습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>아이폰 HEIC 사진도 열리나요?</h3>
+          <p>네. HEIC를 읽는 기기·브라우저에서는 그대로 디코딩되고, 크롬 데스크톱에서는 페이지가 자기 HEIC 디코더(1.35MB, 1회)를 받아 탭 안에서 변환합니다. 결과는 다른 사진과 같은 과정을 거친 JPEG/WebP/PNG이고 GPS는 빠져 있습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>배경 지우기는 아무 사진에나 되나요?</h3>
+          <p>만들어진 용도에 맞춰 동작합니다. 흰색이나 단색 배경 위에 놓인 상품, 그러니까 마켓 상품 사진 대부분입니다. 가장자리 색을 표본으로 삼아 테두리에 붙은 배경만 지우고 경계를 다듬습니다. 복잡한 장면에는 합의할 단일 색이 없어서 아무것도 지우지 않습니다. 머리카락이나 유리를 짐작해서 잘라 내지 않습니다.</p>
+        </div>
+        <div class="principle">
+          <h3>만든 WebP를 거래처 앱에서 열 수 있나요?</h3>
+          <p>요즘 브라우저는 WebP를 모두 엽니다. 다만 스마트스토어·쿠팡·Etsy·워드프레스·메일 클라이언트까지 생각하면 JPEG가 가장 안전합니다. 2020년 이전 앱이 상대라면 JPEG를 고르세요 — 형식 메뉴에 둘 다 있는 이유입니다.</p>
+        </div>
+        <div class="principle">
+          <h3>스마트스토어·쿠팡 규격도 맞출 수 있나요?</h3>
+          <p>Pro 프리셋에 스마트스토어 1000×1000 JPEG, 쿠팡 상품 1000×1000 JPEG, 아마존 2000×2000, Shopify 2048×2048 WebP, Etsy 2000×2000이 들어 있습니다. 무료 쪽에서도 가로·세로·긴 변·퍼센트로 같은 크기를 직접 맞출 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="footer-brand">
+        <strong>Starlight Web Lab</strong> — 운송 등급·미국 수입 관세 계산기, AI 검색용 구조화 데이터,
+        그리고 PDF Local·Image Local을 만드는 1인 작업실입니다.
+        <span class="fine">정적 페이지, 계정 없음, 추적 없음, 업로드 없음.</span>
+      </p>
+      <nav class="footer-links" aria-label="푸터">
+        <a href="../../">홈</a>
+        <a href="../../#tools">도구</a>
+        <a href="https://starlightseolab.gumroad.com/l/image-local-pro" rel="noopener">Image Local Pro</a>
+        <a href="../" lang="en" hreflang="en">English</a>
+        <a href="../../pdf-local/">PDF Local</a>
+        <a href="../../nara/">낙찰 레이더</a>
+        <a href="../../privacy.html">개인정보</a>
+        <a href="../../terms.html">이용약관·환불</a>
+        <a href="../../sitemap.xml">사이트맵</a>
+      </nav>
+    </div>
+    <p class="footer-note">
+      © 2026 Starlight Web Lab. 이 사이트의 일부 링크는 제휴 링크입니다: 그 링크로 구매하시면 저희가 수수료를
+      받을 수 있으며, 지불하시는 가격은 달라지지 않습니다.
+    </p>
+  </div>
+</footer>
+
+<script>
+/* 런치 스트립과 Product Hunt 감사 카드는 2026-12-14 17:01 KST부터 24시간만
+   존재하고, 그 뒤에는 이 스크립트가 스트립을 지웁니다. 쿠키도 요청도 없습니다:
+   유입 경로는 URL에서 읽고 sessionStorage에만 둡니다. */
+(function () {
+  try {
+    var end = Date.parse('2026-12-15T08:01:00Z');
+    var strip = document.getElementById('launchStrip');
+    if (strip && Date.now() > end) strip.hidden = true;
+    var q = new URLSearchParams(location.search);
+    var fromPh = q.get('utm_source') === 'producthunt' || q.get('ref') === 'producthunt';
+    if (fromPh) { try { sessionStorage.setItem('ph_landed', '1'); } catch (e) {} }
+    var card = document.getElementById('phThanks');
+    var landed = false;
+    try { landed = sessionStorage.getItem('ph_landed') === '1'; } catch (e) {}
+    if (card && (fromPh || landed)) card.hidden = false;
+  } catch (e) {}
+})();
+</script>
+<script src="../vendor/fflate.min.js"></script>
+<script src="../core.js"></script>
+<script src="../license.js"></script>
+<script src="../app.js"></script>
+<script>
+/* app.js는 ZIP 버튼 라벨을 영어로 다시 씁니다("Zipping…" → "Download all (ZIP)").
+   한국어 페이지에서는 그 라벨만 다시 한국어로 바꿉니다. 실패해도 도구는 그대로 동작하고,
+   작업 중 표시("Zipping…")는 건드리지 않습니다. */
+(function () {
+  var btn = document.getElementById('zipBtn');
+  if (!btn) return;
+  function relabel() {
+    var node = btn.firstChild;
+    if (!node) return;
+    if (node.nodeType === 3) {
+      if (node.nodeValue.indexOf('Download all (ZIP)') !== -1) {
+        node.nodeValue = node.nodeValue.replace('Download all (ZIP)', '일괄 ZIP 내려받기');
+      }
+      return;
+    }
+    if (btn.textContent.indexOf('Download all (ZIP)') === 0) btn.textContent = '일괄 ZIP 내려받기';
+  }
+  relabel();
+  try { new MutationObserver(relabel).observe(btn, { childList: true, characterData: true, subtree: true }); } catch (e) {}
+})();
+</script>
+</body>
+</html>
