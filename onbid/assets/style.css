@@ -185,7 +185,7 @@ h1.hero-title em { font-style: normal; color: var(--teal-400); }
 .dday.now { background: var(--color-hot-soft); color: var(--color-hot); border-color: rgba(255, 122, 138, 0.3); }
 .dday.later { background: var(--color-surface-sunken); color: var(--color-text-muted); border-color: var(--color-border); }
 .ticker .nm { font-size: var(--type-sm); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ticker .pr { font-size: var(--type-xs); color: var(--color-text-muted); font-family: var(--mono); }
+.ticker .pr { font-size: var(--type-xs); color: var(--color-text-muted); font-family: var(--mono); white-space: nowrap; flex: none; }
 
 /* ── 탐색기 ───────────────────────────────────────────── */
 .explorer { padding: 44px 0 0; }
