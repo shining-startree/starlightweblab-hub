@@ -35,6 +35,11 @@
   .rw-links { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 0; margin: 0; list-style: none; }
   .rw-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .rw-icon { width: 64px; height: 64px; border-radius: 16px; }
+  @media (max-width: 640px) {
+    .rw-table { font-size: .85rem; }
+    .rw-table th, .rw-table td { padding: 7px 6px; }
+    .rw-table thead th:first-child { min-width: 84px; }
+  }
 </style>
 </head>
 <body>
