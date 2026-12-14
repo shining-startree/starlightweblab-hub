@@ -1,0 +1,21 @@
+# 온비드 공매 레이더 (Onbid Auction Radar)
+
+> 온비드(한국자산관리공사) 공매 물건을 매시간 공공데이터로 받아 감정가 대비 할인율·마감임박·유찰횟수로 정리한 무료 화면.
+> 최근 30일 실제 낙찰률·낙찰가율 통계를 함께 제공한다.
+
+- 사이트: https://starlightweblab.com/onbid/
+- 운영: Starlight Web Lab (starlightweblab.com), 문의 hello@starlightweblab.com
+- 갱신: 2026-12-14 16:22 KST (원본 매시간)
+- 규모: 입찰 가능·예정 19,640건 (부동산 17,964 · 차량 358 · 동산 1,318)
+- 지표 정의
+  - 할인율 = 1 − 최저입찰가 ÷ 감정가 (이 사이트 계산값)
+  - 낙찰률 = 낙찰 ÷ (낙찰 + 유찰), 취소·수의계약가능 제외
+  - 감정가 대비 낙찰가, 최저입찰가 대비 낙찰가 = 낙찰 건의 중위값
+- 주요 페이지
+  - 물건 찾기(필터·정렬): https://starlightweblab.com/onbid/
+  - 지역별 낙찰률·낙찰가율: https://starlightweblab.com/onbid/winrate.html
+  - 공매 읽는 법: https://starlightweblab.com/onbid/guide.html
+  - 지역 페이지: https://starlightweblab.com/onbid/region/… · 용도 페이지: https://starlightweblab.com/onbid/usage/…
+- 지역 상위: 경기도 3,857건, 서울특별시 1,879건, 인천광역시 1,867건, 강원특별자치도 1,831건, 경상남도 1,742건, 충청남도 1,658건, 전남광주통합특별시 1,361건, 부산광역시 1,277건
+- 출처: 공공데이터포털 「한국자산관리공사_온비드 부동산·차량·동산 물건목록 조회서비스」·「물건 입찰결과목록 조회서비스」
+- 주의: 정보 제공용, 투자 권유 아님. 입찰 전 온비드 원문 확인 필요.

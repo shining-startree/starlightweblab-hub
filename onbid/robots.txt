@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starlightweblab.com/sitemap.xml
+Sitemap: https://starlightweblab.com/onbid/sitemap.xml

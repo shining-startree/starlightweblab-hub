@@ -17,6 +17,8 @@ body.ps .skip:focus { left: 12px; top: 12px; z-index: 50; background: #20C7B8; c
 @media (max-width: 980px) { .ps .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 34px; } .ps .hero-visual { max-width: 520px; } }
 .ps .eyebrow { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: #7FE9DE; margin: 0 0 14px; }
 .ps h1 { font-size: clamp(27px, 3.4vw, 40px); line-height: 1.22; letter-spacing: -.025em; margin: 0 0 16px; word-break: keep-all; }
+.ps .br-m { display: none; }
+@media (max-width: 560px) { .ps .br-m { display: inline; } }
 .ps .lede { max-width: 56ch; color: var(--color-text-secondary, #C3D3E4); line-height: 1.75; font-size: 16px; word-break: keep-all; margin: 0; }
 .ps .lede strong { color: #E8F0F8; }
 .ps .hero-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 24px; font-size: 14px; color: var(--color-text-muted, #93A9C2); }
@@ -128,10 +130,11 @@ body.ps .skip:focus { left: 12px; top: 12px; z-index: 50; background: #20C7B8; c
 }
 @media (max-width: 560px) {
   .ps .panel-out { display: block; }
-  .ps #sheetPrev { max-width: 124px; }
+  .ps #sheetPrev { max-width: 140px; }
   .ps .panel-out .export { flex-direction: column; }
-  .ps .panel-out .export .btn { width: 100%; }
+  .ps .panel-out .export .btn { flex: 0 0 auto; width: 100%; }
   .ps .panel-out .hint { margin-top: 8px; }
+  .ps .hero-cta .btn { flex: 1 1 100%; }
 }
 
 /* ---------- examples ---------- */
