@@ -70,7 +70,9 @@
     return s;
   }
   function oddDiscount(it) {
-    return (it.f || 0) <= 3 && it.d !== null && it.d !== undefined && it.d >= 70;
+    // 유찰 횟수로 설명되지 않는 할인, 또는 최저입찰가가 감정가를 넘는 건 — 원문에서 매각 범위를 봐야 한다
+    if ((it.f || 0) <= 3 && it.d !== null && it.d !== undefined && it.d >= 70) return true;
+    return !!(it.a && it.b && it.b > it.a * 1.02);
   }
   function discClass(d) { return d === null || d === undefined ? "" : d >= 50 ? "high" : d >= 30 ? "mid" : ""; }
 
