@@ -6,7 +6,7 @@
   var state = {
     data: null, meta: null, items: [], view: "cards", shown: 0,
     PAGE: 24,
-    f: { k: "", sd: "", u3: "", sort: "disc", q: "", fast: false, soon: false, d50: false, f3: false }
+    f: { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false }
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -43,7 +43,7 @@
     var e = dt(it.e);
     if (!e) return "—";
     var h = hoursLeft(it);
-    var mm = ("0" + e.getMonth()).slice(-2) + "/" + ("0" + e.getDate()).slice(-2) +
+    var mm = ("0" + (e.getMonth() + 1)).slice(-2) + "/" + ("0" + e.getDate()).slice(-2) +
       " " + ("0" + e.getHours()).slice(-2) + ":" + ("0" + e.getMinutes()).slice(-2);
     if (h !== null && h > 0 && h <= 24) return "오늘 " + ("0" + e.getHours()).slice(-2) + ":" + ("0" + e.getMinutes()).slice(-2) + " 마감";
     return mm + " 마감";
@@ -53,6 +53,9 @@
     var p = it.i4.split("|");
     return "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do" +
       "?onbidCltrno=" + p[0] + "&onbidPbancNo=" + p[1] + "&pbctNo=" + p[2] + "&pbctCdtnNo=" + p[3];
+  }
+  function oddDiscount(it) {
+    return (it.f || 0) <= 3 && it.d !== null && it.d !== undefined && it.d >= 70;
   }
   function discClass(d) { return d === null || d === undefined ? "" : d >= 50 ? "high" : d >= 30 ? "mid" : ""; }
 
@@ -205,6 +208,7 @@
     return '<article class="card ' + (dd === "high" ? "hot" : "") + '">' +
       '<div class="top"><span class="badge ' + kindBadge + '">' + it.kk + "</span>" +
       (it.p ? '<span class="badge">' + esc(it.p) + "</span>" : "") +
+      (oddDiscount(it) ? '<span class="badge warnb" title="유찰 횟수로 설명되지 않을 만큼 할인율이 큽니다. 감정가와 실제 매각 범위가 다를 수 있어 온비드 원문에서 확인하세요.">범위확인</span>' : "") +
       (it.f ? '<span class="badge">유찰 ' + it.f + "회</span>" : "") +
       (it.d === null || it.d === undefined ? "" : '<span class="disc ' + dd + '">−' + it.d + "%</span>") +
       "</div>" +
@@ -251,7 +255,7 @@
     if (f.k) p.push("k=" + f.k);
     if (f.sd) p.push("sd=" + encodeURIComponent(f.sd));
     if (f.u3) p.push("u3=" + encodeURIComponent(f.u3));
-    if (f.sort !== "disc") p.push("sort=" + f.sort);
+    if (f.sort !== "end") p.push("sort=" + f.sort);
     if (f.q) p.push("q=" + encodeURIComponent(f.q));
     ["fast", "soon", "d50", "f3"].forEach(function (k) { if (f[k]) p.push(k + "=1"); });
     var h = p.length ? "#" + p.join("&") : "";
@@ -267,7 +271,7 @@
     });
     if (state.f.sd) $("#f-sd").value = state.f.sd;
     if (state.f.u3) refreshUsage(), $("#f-u3").value = state.f.u3;
-    if (state.f.sort) $("#f-sort").value = state.f.sort;
+    $("#f-sort").value = state.f.sort;
     if (state.f.q) $("#f-q").value = state.f.q;
     ["fast", "soon", "d50", "f3"].forEach(function (k) {
       var b = $('[data-flag="' + k + '"]'); if (b) b.setAttribute("aria-pressed", state.f[k] ? "true" : "false");
@@ -311,10 +315,10 @@
     });
     $("#more").addEventListener("click", function () { render(false); });
     $("#reset").addEventListener("click", function () {
-      state.f = { k: "", sd: "", u3: "", sort: "disc", q: "", fast: false, soon: false, d50: false, f3: false };
+      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false };
       $$('[data-kind]').forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-kind") === "" ? "true" : "false"); });
       $$("[data-flag]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
-      $("#f-sd").value = ""; $("#f-q").value = ""; $("#f-sort").value = "disc";
+      $("#f-sd").value = ""; $("#f-q").value = ""; $("#f-sort").value = "end";
       refreshUsage(); render(true);
     });
     $("#copy").addEventListener("click", function () {
@@ -341,7 +345,7 @@
       e.currentTarget.href = url;
     });
     window.addEventListener("hashchange", function () {
-      state.f = { k: "", sd: "", u3: "", sort: "disc", q: "", fast: false, soon: false, d50: false, f3: false };
+      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false };
       readHash(); render(true);
     });
   }
