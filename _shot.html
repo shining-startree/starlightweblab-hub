@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>shot</title>
+<style>
+  html,body{margin:0;background:#0B1E3A;font-family:system-ui,sans-serif;color:#C3D3E4}
+  #stage{position:absolute;left:0;top:0}
+  iframe{border:0;display:block;background:#0B1E3A}
+</style></head>
+<body>
+<div id="stage"><iframe id="frame" src="/photo/" width="390" height="844" title="preview"></iframe></div>
+<script>
+  const f = document.getElementById('frame');
+  window.setDevice = (w, h) => { f.width = w; f.height = h; };
+  window.goTo = (hash) => { f.src = '/photo/' + (hash || ''); };
+  window.scrollFrame = (y) => { try { f.contentWindow.scrollTo(0, y); } catch (e) { return String(e); } return 'ok'; };
+</script>
+</body></html>
