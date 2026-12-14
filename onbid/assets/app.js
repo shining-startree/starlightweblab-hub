@@ -224,6 +224,7 @@
       $("#more").textContent = "더 보기 (" + (list.length - state.shown).toLocaleString("ko-KR") + "건 남음)";
     }
     syncHash();
+    if (state.updateMail) state.updateMail();
   }
 
   function card(it) {
@@ -390,25 +391,23 @@
         b.textContent = "복사됨"; setTimeout(function () { b.textContent = "이 조건 링크 복사"; }, 1600);
       }).catch(function () { prompt("이 주소를 복사해 두세요", url); });
     });
-    var mail = $("#mail");
-    if (mail) mail.addEventListener("click", function (e) {
-      // mailto 대신 30초 폼. 지금 화면의 필터를 그대로 폼에 채워 보낸다.
-      var f = state.f, FORM = "https://docs.google.com/forms/d/e/1FAIpQLScKcOWrZkB7Dzitdy9XWLpDA4fPAKVM-H8_w-CY420HiBk9gA/viewform";
-      var q = ["usp=pp_url"];
+    // 알림 신청 링크는 필터가 바뀔 때마다 다시 계산해 둔다(클릭 시점에 스크립트가 필요 없도록).
+    updateMail();
+    function updateMail() {
+      var a = $("#mail"); if (!a) return;
+      var f = state.f, q = ["usp=pp_url"];
       if (f.sd) q.push("entry.2002402188=" + encodeURIComponent(f.sd));
       if (f.u3) q.push("entry.681448733=" + encodeURIComponent(f.u3));
-      var cond = [];
-      cond.push("물건 종류: " + (["", "부동산", "차량", "동산"][["", "r", "c", "m"].indexOf(f.k)] || "전체"));
+      var cond = ["물건 종류: " + (["", "부동산", "차량", "동산"][["", "r", "c", "m"].indexOf(f.k)] || "전체")];
       if (f.d50) cond.push("감정가 대비 50% 이상 할인만");
       if (f.f3) cond.push("유찰 3회 이상만");
       if (f.fast) cond.push("오늘 마감만");
       if (f.soon) cond.push("3일 내 마감만");
       if (f.q) cond.push("검색어: " + f.q);
-      cond.push("보고 있던 화면: " + location.href);
       q.push("entry.828881980=" + encodeURIComponent(cond.join(" / ")));
-      e.preventDefault();
-      window.open(FORM + "?" + q.join("&"), "_blank", "noopener");
-    });
+      a.href = "https://docs.google.com/forms/d/e/1FAIpQLScKcOWrZkB7Dzitdy9XWLpDA4fPAKVM-H8_w-CY420HiBk9gA/viewform?" + q.join("&");
+    }
+    state.updateMail = updateMail;
     window.addEventListener("hashchange", function () {
       state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false, group: true };
       readHash(); render(true);
