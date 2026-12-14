@@ -121,7 +121,8 @@
       if (it.sd) bySd[it.sd] = (bySd[it.sd] || 0) + 1;
       if (it.u3) byU3[it.u3] = (byU3[it.u3] || 0) + 1;
     });
-    var order = Object.keys(state.meta.dict.sd);
+    // meta.json의 dict.sd는 "지역 이름 배열"이다(객체 아님). 배열을 인덱스로 풀면 전부 걸러져 지역 목록이 비어 버린다.
+    var order = Array.isArray(state.meta.dict.sd) ? state.meta.dict.sd : Object.keys(state.meta.dict.sd);
     sd.innerHTML = '<option value="">전국</option>' + order.filter(function (s) { return bySd[s]; })
       .map(function (s) { return '<option value="' + s + '">' + s + " (" + bySd[s].toLocaleString("ko-KR") + ")</option>"; }).join("");
     state.byU3 = byU3;
