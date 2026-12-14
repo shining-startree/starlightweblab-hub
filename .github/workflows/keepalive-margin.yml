@@ -1,0 +1,80 @@
+name: Keep Margin awake
+
+# $0 keep-alive for the Render free web service behind https://margin.starlightweblab.com
+#
+# Render Free puts a service to sleep after 15 minutes without traffic, and the first
+# request afterwards takes about a minute to answer (Render shows its own loading page
+# meanwhile). A Shopify app reviewer opening the app cold is the worst case we want to
+# avoid. This workflow pings /healthz every 5 minutes, which is ordinary inbound traffic,
+# so the idle timer never runs out - inside the 750 instance-hours a month the free plan
+# includes (a month is about 730 hours).
+#
+# Why GitHub Actions: the schedule runs on GitHub's side, so no computer has to stay on and
+# no uptime service or extra account is needed. Public repositories get unlimited Actions
+# minutes on the Free plan; a private one (2,000 minutes/month) could not carry ~8,600 runs.
+#
+# Nothing is checked out and nothing is written: one curl per run.
+
+on:
+  schedule:
+    # Every 5 minutes, the shortest interval GitHub accepts. Under load GitHub can start a
+    # run a few minutes late or skip one; the next ping 5 minutes later still lands inside
+    # Render's 15-minute window, so a late run does no harm.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive-margin
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping margin.starlightweblab.com/healthz
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Wake the service or confirm it is awake
+        run: |
+          set -u
+          url="https://margin.starlightweblab.com/healthz"
+
+          # A sleeping instance can take ~60s to answer the request that wakes it, so the
+          # timeout is generous and a failed attempt is retried rather than reported at once.
+          for attempt in 1 2 3; do
+            code=$(curl -sS -o "$RUNNER_TEMP/body.json" -w '%{http_code}' \
+                    --max-time 90 -H 'User-Agent: starlight-keepalive/1.0' \
+                    "$url" 2>"$RUNNER_TEMP/curl.err" || true)
+            body=$(cat "$RUNNER_TEMP/body.json" 2>/dev/null || true)
+            echo "attempt ${attempt}: HTTP ${code:-no-response} ${body}"
+
+            if [ "${code:-}" = "200" ] && printf '%s' "$body" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'; then
+              {
+                echo "### Margin keep-alive: awake"
+                echo
+                echo "- \`${url}\` answered **200** with \`\"ok\":true\` at $(date -u '+%Y-%m-%d %H:%M:%SZ') (UTC)"
+                echo "- attempt ${attempt}, body \`${body}\`"
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+
+            if [ -s "$RUNNER_TEMP/curl.err" ]; then
+              echo "  curl: $(tail -n 3 "$RUNNER_TEMP/curl.err")"
+            fi
+            [ "$attempt" -lt 3 ] && sleep 15
+          done
+
+          {
+            echo "### Margin keep-alive: no healthy answer"
+            echo
+            echo "- \`${url}\` did not answer **200** with \`\"ok\":true\` in 3 attempts"
+            echo "- last HTTP code: \`${code:-no-response}\`, body \`${body:-empty}\`"
+            echo "- Render dashboard: https://dashboard.render.com/web/srv-dcg4p8o473hc73dqetq0"
+            echo "- A red run once is usually a Render cold start that ran past 90s; a run of red"
+            echo "  runs means the service is down, suspended, or out of instance hours."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "::error::${url} did not return 200 with ok=true in 3 attempts (last HTTP ${code:-no-response})"
+          exit 1
