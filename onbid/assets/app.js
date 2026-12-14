@@ -6,7 +6,7 @@
   var state = {
     data: null, meta: null, items: [], view: "cards", shown: 0,
     PAGE: 24,
-    f: { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false }
+    f: { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false, group: true }
   };
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -53,6 +53,21 @@
     var p = it.i4.split("|");
     return "https://www.onbid.co.kr/op/cltrpbancinf/cltrdtl/CltrDtlController/mvmnCltrDtl.do" +
       "?onbidCltrno=" + p[0] + "&onbidPbancNo=" + p[1] + "&pbctNo=" + p[2] + "&pbctCdtnNo=" + p[3];
+  }
+  function groupKey(it) {
+    // 호수·층수만 다른 같은 건물의 물건을 한 장으로 묶기 위한 열쇠
+    return (it.n || "").replace(/[0-9]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function lcp(arr) {
+    if (!arr.length) return "";
+    var s = arr[0];
+    for (var i = 1; i < arr.length; i++) {
+      var n = 0;
+      while (n < s.length && n < arr[i].length && s[n] === arr[i][n]) n++;
+      s = s.slice(0, n);
+      if (!s) break;
+    }
+    return s;
   }
   function oddDiscount(it) {
     return (it.f || 0) <= 3 && it.d !== null && it.d !== undefined && it.d >= 70;
@@ -162,7 +177,23 @@
       if (s === "fail") return (b.f || 0) - (a.f || 0) || (a.e || "").localeCompare(b.e || "");
       return 0;
     });
-    return out;
+    state.total = out.length;
+    if (f.group === false) return out;
+    var seen = {}, grouped = [];
+    for (var j = 0; j < out.length; j++) {
+      var it2 = out[j], key = groupKey(it2);
+      if (!seen[key]) { seen[key] = [it2]; grouped.push(it2); }
+      else seen[key].push(it2);
+    }
+    grouped.forEach(function (g) {
+      var members = seen[groupKey(g)];
+      if (members.length > 1) {
+        g.gn = members.length;
+        g.gstem = lcp(members.map(function (m) { return m.n || ""; })).slice(0, 48).trim();
+      }
+    });
+    state.shownGroups = grouped.length;
+    return grouped;
   }
 
   /* ── 렌더 ─────────────────────────────────── */
@@ -171,7 +202,12 @@
     if (reset) state.shown = state.PAGE;
     else state.shown = Math.min(state.shown + state.PAGE, list.length);
     var page = list.slice(0, state.shown);
-    $("#count").innerHTML = "<b>" + list.length.toLocaleString("ko-KR") + "</b>건";
+    var total = state.total || list.length;
+    var label = "<b>" + total.toLocaleString("ko-KR") + "</b>건";
+    if (state.f.group !== false && total !== list.length) {
+      label += ' <span style="color:var(--color-text-muted)">· 같은 건물 묶어 ' + list.length.toLocaleString("ko-KR") + "건</span>";
+    }
+    $("#count").innerHTML = label;
     $("#view-cards").hidden = state.view !== "cards";
     $("#view-table").hidden = state.view !== "table";
 
@@ -210,6 +246,7 @@
     return '<article class="card ' + (dd === "high" ? "hot" : "") + '">' +
       '<div class="top"><span class="badge ' + kindBadge + '">' + it.kk + "</span>" +
       (it.p ? '<span class="badge">' + esc(it.p) + "</span>" : "") +
+      (it.gn ? '<button class="badge group" data-stem="' + esc(it.gstem || "") + '" title="같은 건물·단지의 물건을 묶었습니다. 눌러서 모두 보기">같은 건물 ' + it.gn + "건</button>" : "") +
       (oddDiscount(it) ? '<span class="badge warnb" title="유찰 횟수로 설명되지 않을 만큼 할인율이 큽니다. 감정가와 실제 매각 범위가 다를 수 있어 온비드 원문에서 확인하세요.">범위확인</span>' : "") +
       (it.f ? '<span class="badge">유찰 ' + it.f + "회</span>" : "") +
       (it.d === null || it.d === undefined ? "" : '<span class="disc ' + dd + '">−' + it.d + "%</span>") +
@@ -260,6 +297,7 @@
     if (f.sort !== "end") p.push("sort=" + f.sort);
     if (f.q) p.push("q=" + encodeURIComponent(f.q));
     ["fast", "soon", "d50", "f3"].forEach(function (k) { if (f[k]) p.push(k + "=1"); });
+    if (!f.group) p.push("group=0");
     var h = p.length ? "#" + p.join("&") : "";
     history.replaceState(null, "", location.pathname + location.search + h);
   }
@@ -269,13 +307,13 @@
     h.split("&").forEach(function (kv) {
       var i = kv.indexOf("="); if (i < 0) return;
       var k = kv.slice(0, i), v = decodeURIComponent(kv.slice(i + 1));
-      if (k in state.f) state.f[k] = v === "1" ? true : v;
+      if (k in state.f) state.f[k] = (v === "1" || v === "0") ? v === "1" : v;
     });
     if (state.f.sd) $("#f-sd").value = state.f.sd;
     if (state.f.u3) refreshUsage(), $("#f-u3").value = state.f.u3;
     $("#f-sort").value = state.f.sort;
     if (state.f.q) $("#f-q").value = state.f.q;
-    ["fast", "soon", "d50", "f3"].forEach(function (k) {
+    ["fast", "soon", "d50", "f3", "group"].forEach(function (k) {
       var b = $('[data-flag="' + k + '"]'); if (b) b.setAttribute("aria-pressed", state.f[k] ? "true" : "false");
     });
   }
@@ -300,11 +338,21 @@
     $$("[data-flag]").forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-flag");
+        if (k === "group") return;
         var on = b.getAttribute("aria-pressed") !== "true";
         b.setAttribute("aria-pressed", on ? "true" : "false");
         state.f[k] = on;
         if (k === "fast" && on && state.f.soon) { state.f.soon = false; $('[data-flag="soon"]').setAttribute("aria-pressed", "false"); }
         if (k === "soon" && on && state.f.fast) { state.f.fast = false; $('[data-flag="fast"]').setAttribute("aria-pressed", "false"); }
+        render(true);
+      });
+    });
+    $$("[data-flag]").forEach(function (b) {
+      if (b.getAttribute("data-flag") !== "group") return;
+      b.addEventListener("click", function () {
+        var on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        state.f.group = on;
         render(true);
       });
     });
@@ -316,8 +364,19 @@
       });
     });
     $("#more").addEventListener("click", function () { render(false); });
+    $("#view-cards").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-stem]");
+      if (!b) return;
+      var stem = b.getAttribute("data-stem");
+      state.f.q = stem; state.f.group = false;
+      $("#f-q").value = stem;
+      var g = document.querySelector('[data-flag="group"]');
+      if (g) g.setAttribute("aria-pressed", "false");
+      render(true);
+      document.querySelector("#f-q").scrollIntoView({ block: "center", behavior: "smooth" });
+    });
     $("#reset").addEventListener("click", function () {
-      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false };
+      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false, group: true };
       $$('[data-kind]').forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-kind") === "" ? "true" : "false"); });
       $$("[data-flag]").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
       $("#f-sd").value = ""; $("#f-q").value = ""; $("#f-sort").value = "end";
@@ -347,7 +406,7 @@
       e.currentTarget.href = url;
     });
     window.addEventListener("hashchange", function () {
-      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false };
+      state.f = { k: "", sd: "", u3: "", sort: "end", q: "", fast: false, soon: false, d50: false, f3: false, group: true };
       readHash(); render(true);
     });
   }
