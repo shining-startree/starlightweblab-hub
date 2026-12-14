@@ -33,7 +33,7 @@
     saveJpg: $('saveJpg'), saveSheet: $('saveSheet'), saveHint: $('saveHint'),
     sheetPrev: $('sheetPrev'), sheetCap: $('sheetCap'),
     mCin: $('mCin'), mPx: $('mPx'), mRatio: $('mRatio'),
-    heroBadge: $('heroBadge'), heroBefore: $('heroBefore'), heroAfter: $('heroAfter'), heroSheet: $('heroSheet'),
+    heroBadge: $('heroBadge'), heroBefore: $('heroBefore'), heroAfter: $('heroAfter'), heroSheet: $('heroSheet'), heroSheetCap: $('heroSheetCap'),
     checkFile: $('checkFile'), checkOut: $('checkOut'), specRows: $('specRows'),
   };
 
@@ -488,6 +488,10 @@
         const sc = cs.getContext('2d');
         sc.clearRect(0, 0, cs.width, cs.height);
         sc.drawImage(sheet, 0, 0);
+        if (el.heroSheetCap) {
+          const L = sheet.__layout;
+          el.heroSheetCap.textContent = `한 장에 ${L.cols}×${L.rows} = ${L.cols * L.rows}장 · 재단선 포함`;
+        }
       });
     };
     img.src = d.src;
