@@ -36,6 +36,17 @@
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="stylesheet" href="../../styles.css?v=8">
 <link rel="stylesheet" href="../image-local.css?v=6">
+<style>
+/* 한국어 조판: 기본 줄바꿈은 단어 중간을 끊습니다(예: 더 작아지/고).
+   keep-all로 어절 단위에서만 끊고, 넘칠 때만 긴 단어를 쪼갭니다. */
+.hero h1, .hero .lede, .hero .proof span, .section-head h2, .section-head p,
+.principle h3, .principle p, .prose h3, .prose p, .prose li,
+.vs-table th, .vs-table td, .price-line span, .hint, .dropzone p, .il-heic,
+.hero-shot figcaption, .hero-video figcaption, .avail-note, .footer-brand {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+</style>
 
 <script type="application/ld+json">
 {
