@@ -361,6 +361,8 @@ footer.site .disc { margin-top: 16px; max-width: 78ch; line-height: 1.7; }
 .rate-mid { color: var(--color-text); }
 .rate-lo { color: var(--ink-300); }
 
+.explorer, section.block, .form-cta { scroll-margin-top: 78px; }
+
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 @media (max-width: 980px) {
