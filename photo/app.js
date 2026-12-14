@@ -383,13 +383,27 @@
   });
 
   /* ---------- 인화 시트 ---------- */
+  /* 4×6인치 한 장에 최대한 많이, 그러나 간격·여백이 있는 쪽을 먼저 고른다.
+   * 사진 픽셀은 규격 그대로라 줄일 수 없으므로, 들어가는 장수가 가장 많은 배치 중
+   * 여백과 간격이 가장 넉넉한 것을 쓴다. (미국 비자 600×600은 여백 없이 2×3=6장) */
   function layoutSheet(SW, SH, pw, ph) {
-    const gap = Math.round(SW * 0.03), margin = Math.round(SW * 0.03);
-    const cols = Math.max(1, Math.floor((SW - 2 * margin + gap) / (pw + gap)));
-    const rows = Math.max(1, Math.floor((SH - 2 * margin + gap) / (ph + gap)));
-    const gridW = cols * pw + (cols - 1) * gap;
-    const gridH = rows * ph + (rows - 1) * gap;
-    return { gap, margin, cols, rows, gridW, gridH, x0: Math.round((SW - gridW) / 2), y0: Math.round((SH - gridH) / 2) };
+    const steps = [0.06, 0.05, 0.045, 0.04, 0.035, 0.03, 0.025, 0.02, 0.015, 0.01, 0.005, 0];
+    let best = null;
+    steps.forEach((m) => {
+      steps.forEach((g) => {
+        const margin = Math.round(SW * m), gap = Math.round(SW * g);
+        const cols = Math.max(1, Math.floor((SW - 2 * margin + gap) / (pw + gap)));
+        const rows = Math.max(1, Math.floor((SH - 2 * margin + gap) / (ph + gap)));
+        const gridW = cols * pw + (cols - 1) * gap;
+        const gridH = rows * ph + (rows - 1) * gap;
+        if (gridW > SW || gridH > SH) return;
+        const cand = { gap, margin, cols, rows, gridW, gridH, count: cols * rows, room: margin + gap };
+        if (!best || cand.count > best.count || (cand.count === best.count && cand.room > best.room)) best = cand;
+      });
+    });
+    best.x0 = Math.round((SW - best.gridW) / 2);
+    best.y0 = Math.round((SH - best.gridH) / 2);
+    return best;
   }
 
   function sheetFromPhoto(photo, SW, SH) {
