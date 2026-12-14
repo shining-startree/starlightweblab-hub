@@ -1,31 +1,137 @@
 /* 증명사진 규격 도구 — 모든 계산은 이 파일 안에서 끝난다.
- * 네트워크 요청 없음(fetch/XHR/외부 스크립트 0). 사진은 브라우저 메모리에만 있다. */
+ * 네트워크 요청 없음(fetch/XHR/외부 스크립트 0). 사용자가 고른 사진은 브라우저 메모리에만 있다.
+ * 예시 사진은 페이지와 함께 받는 같은 사이트 이미지이며, 실제 인물이 아닌 AI 생성 이미지다. */
 (() => {
   'use strict';
 
   const DPI = 300;
+
+  /* headTop: 규격 프레임 안에서 머리 정수리가 있어야 할 높이(0~1)
+   * headFrac: 정수리에서 턱까지가 프레임 높이에서 차지하는 비율 */
   const PRESETS = [
-    { id: 'kr-passport', name: '여권', mm: [35, 45], px: [413, 531], note: '흰 배경 · 정면 · 무표정' },
-    { id: 'us-visa', name: '미국 비자', mm: [50.8, 50.8], px: [600, 600], note: '2×2인치 정사각' },
-    { id: 'cn-visa', name: '중국 비자', mm: [33, 48], px: [390, 567], note: '두상 비율 요건 별도' },
-    { id: 'ban', name: '반명함 · 이력서', mm: [30, 40], px: [354, 472], note: '회사·학교별로 확인' },
-    { id: 'driver', name: '운전면허', mm: [35, 45], px: [413, 531], note: '6개월 이내' },
-    { id: 'roster', name: '주민등록 · 학생증', mm: [30, 40], px: [354, 472], note: '색 배경 허용' },
+    { id: 'kr-passport', name: '여권', mm: [35, 45], px: [413, 531], note: '흰 배경 · 정면 · 무표정', headTop: 0.08, headFrac: 0.72 },
+    { id: 'us-visa', name: '미국 비자', mm: [50.8, 50.8], px: [600, 600], note: '2×2인치 정사각 · 머리 50~69%', headTop: 0.17, headFrac: 0.60 },
+    { id: 'cn-visa', name: '중국 비자', mm: [33, 48], px: [390, 567], note: '두상 비율 요건 별도', headTop: 0.09, headFrac: 0.70 },
+    { id: 'ban', name: '반명함 · 이력서', mm: [30, 40], px: [354, 472], note: '회사·학교별로 확인', headTop: 0.09, headFrac: 0.70 },
+    { id: 'driver', name: '운전면허', mm: [35, 45], px: [413, 531], note: '6개월 이내', headTop: 0.08, headFrac: 0.72 },
+    { id: 'roster', name: '주민등록 · 학생증', mm: [30, 40], px: [354, 472], note: '색 배경 허용', headTop: 0.09, headFrac: 0.70 },
+  ];
+
+  /* 예시 사진 — AI로 만든 이미지. face 는 760×1013 기준 실측 위치(0~1). */
+  const DEMOS = [
+    { id: 'man', chip: '남성 · 흰 배경', src: 'img/example-passport-man.webp', face: { top: 0.135, chin: 0.565, eye: 0.375, cx: 0.5 } },
+    { id: 'woman', chip: '여성 · 그레이', src: 'img/example-resume-woman.webp', face: { top: 0.115, chin: 0.530, eye: 0.345, cx: 0.5 } },
+    { id: 'young', chip: '청년 · 셔츠', src: 'img/example-student-man.webp', face: { top: 0.105, chin: 0.590, eye: 0.375, cx: 0.5 } },
   ];
 
   const $ = (id) => document.getElementById(id);
   const el = {
-    file: $('file'), drop: $('drop'), fileHint: $('fileHint'),
+    file: $('file'), drop: $('drop'), fileHint: $('fileHint'), toolNote: $('toolNote'), pickChip: $('pickChip'),
     presets: $('presets'), zoom: $('zoom'), zoomOut: $('zoomOut'),
     rotL: $('rotL'), rotR: $('rotR'), fit: $('fit'), guides: $('guides'),
-    stage: $('stage'), canvas: $('preview'), stageEmpty: $('stageEmpty'), stageNote: $('stageNote'),
-    badge: $('specBadge'), saveJpg: $('saveJpg'), saveSheet: $('saveSheet'), saveHint: $('saveHint'),
+    stage: $('stage'), canvas: $('preview'), stageNote: $('stageNote'), badge: $('specBadge'),
+    saveJpg: $('saveJpg'), saveSheet: $('saveSheet'), saveHint: $('saveHint'),
+    sheetPrev: $('sheetPrev'), sheetCap: $('sheetCap'),
+    mCin: $('mCin'), mPx: $('mPx'), mRatio: $('mRatio'),
+    heroBadge: $('heroBadge'), heroBefore: $('heroBefore'), heroAfter: $('heroAfter'), heroSheet: $('heroSheet'),
     checkFile: $('checkFile'), checkOut: $('checkOut'), specRows: $('specRows'),
   };
 
-  const state = { bmp: null, rot: 0, zoom: 1, panX: 0, panY: 0, preset: PRESETS[0], name: '' };
+  const state = { img: null, demo: null, preset: PRESETS[0], rot: 0, zoom: 1, panX: 0, panY: 0, auto: false };
 
-  /* ---------- 규격 목록 ---------- */
+  const fmtMm = (p) => {
+    const f = (v) => (Number.isInteger(v) ? v : v.toFixed(1));
+    return `${f(p.mm[0])}×${f(p.mm[1])}mm`;
+  };
+  const imgW = (img) => img.width || img.naturalWidth || 0;
+  const imgH = (img) => img.height || img.naturalHeight || 0;
+
+  /* state 를 잠깐 갈아끼워 같은 그리기 코드를 다른 사진·규격에 쓴다 */
+  function withTempState(temp, fn) {
+    const back = {};
+    Object.keys(temp).forEach((k) => { back[k] = state[k]; });
+    Object.assign(state, temp);
+    try { return fn(); } finally { Object.assign(state, back); }
+  }
+
+  /* ---------- 기하 ---------- */
+  function transform(W, H) {
+    const img = state.img;
+    if (!img) return null;
+    const iw = imgW(img), ih = imgH(img);
+    const quarter = state.rot % 180 !== 0;
+    const rw = quarter ? ih : iw, rh = quarter ? iw : ih;
+    const base = Math.max(W / rw, H / rh);
+    const s = base * state.zoom;
+    return { iw, ih, s, ox: W / 2 + state.panX * W, oy: H / 2 + state.panY * H };
+  }
+
+  /* 예시 사진을 규격 프레임에 앉히는 배율·이동값 (얼굴 위치를 미리 알고 계산한다) */
+  function autoFrame(W, H, iw, ih, preset, face) {
+    const base = Math.max(W / iw, H / ih);
+    let zoom = (preset.headFrac * H) / ((face.chin - face.top) * ih) / base;
+    zoom = Math.min(3, Math.max(1, zoom));
+    const s = base * zoom;
+    return {
+      zoom,
+      panY: preset.headTop - 0.5 - (face.top * ih - ih / 2) * s / H,
+      panX: (0.5 - face.cx) * iw * s / W,
+    };
+  }
+
+  function drawPhoto(ctx, W, H, opts = {}) {
+    ctx.clearRect(0, 0, W, H);
+    const t = transform(W, H);
+    if (!t) return;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.translate(t.ox, t.oy);
+    ctx.rotate((state.rot * Math.PI) / 180);
+    ctx.scale(t.s, t.s);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(state.img, -t.iw / 2, -t.ih / 2);
+    ctx.restore();
+    if (opts.guides) drawGuides(ctx, W, H, opts.labels);
+  }
+
+  function guideLines(preset) {
+    return [
+      [preset.headTop, '머리 위 여백'],
+      [preset.headTop + preset.headFrac * 0.556, '눈높이'],
+      [preset.headTop + preset.headFrac, '턱선'],
+    ];
+  }
+
+  function drawGuides(ctx, W, H, labels) {
+    const fs = Math.max(9, Math.round(W / 28));
+    const dash = [Math.max(4, W / 48), Math.max(3, W / 90)];
+    ctx.save();
+    ctx.lineWidth = Math.max(1, W / 420);
+    ctx.strokeStyle = 'rgba(32,199,184,.9)';
+    ctx.setLineDash(dash);
+    if (labels) ctx.font = `600 ${fs}px system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif`;
+    guideLines(state.preset).forEach(([f, label]) => {
+      const y = Math.round(H * f) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      if (!labels) return;
+      const tw = ctx.measureText(label).width;
+      const above = y > fs + 9;
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(6,17,34,.74)';
+      ctx.fillRect(5, above ? y - fs - 5 : y + 3, tw + 12, fs + 8);
+      ctx.fillStyle = '#bff7f0';
+      ctx.fillText(label, 11, above ? y - 7 : y + fs + 4);
+      ctx.setLineDash(dash);
+    });
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.lineWidth = Math.max(1, W / 700);
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+    ctx.restore();
+  }
+
+  /* ---------- 규격 ---------- */
   function renderPresets() {
     el.presets.innerHTML = '';
     PRESETS.forEach((p) => {
@@ -41,11 +147,6 @@
     });
   }
 
-  function fmtMm(p) {
-    const f = (v) => (Number.isInteger(v) ? v : v.toFixed(1));
-    return `${f(p.mm[0])}×${f(p.mm[1])}mm`;
-  }
-
   function selectPreset(id) {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
@@ -54,11 +155,57 @@
     const [w, h] = p.px;
     el.canvas.width = w; el.canvas.height = h;
     el.badge.textContent = `${p.name} ${fmtMm(p)} · ${w}×${h}px`;
-    state.panX = 0; state.panY = 0; state.zoom = 1; el.zoom.value = '100'; el.zoomOut.textContent = '100%';
+    el.mCin.textContent = fmtMm(p);
+    el.mPx.textContent = `${w}×${h}`;
+    el.mRatio.textContent = (w / h).toFixed(3);
+    el.heroBadge.textContent = `${p.name} ${fmtMm(p)}`;
+    if (state.auto && state.demo) {
+      applyAutoFrame();
+    } else {
+      state.panX = 0; state.panY = 0; state.zoom = 1;
+      syncZoom();
+    }
     draw();
+    drawHero();
   }
 
-  /* ---------- 사진 열기 ---------- */
+  function applyAutoFrame() {
+    const d = DEMOS.find((x) => x.id === state.demo);
+    if (!d || !state.img) return;
+    const [W, H] = state.preset.px;
+    const f = autoFrame(W, H, imgW(state.img), imgH(state.img), state.preset, d.face);
+    state.zoom = f.zoom; state.panX = f.panX; state.panY = f.panY;
+    syncZoom();
+  }
+
+  function syncZoom() {
+    const pct = Math.round(state.zoom * 100);
+    el.zoom.value = String(Math.min(300, Math.max(100, pct)));
+    el.zoomOut.textContent = `${pct}%`;
+  }
+
+  /* ---------- 예시 / 내 사진 ---------- */
+  function startDemo(id) {
+    const d = DEMOS.find((x) => x.id === id) || DEMOS[0];
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      state.img = img; state.demo = d.id; state.auto = true; state.rot = 0;
+      el.stage.classList.add('has-photo');
+      el.saveJpg.disabled = false; el.saveSheet.disabled = false;
+      el.fileHint.textContent = `예시 사진(${d.chip})입니다. AI로 만든 이미지이고 실제 인물이 아닙니다. 내 사진을 고르면 이 자리에서 바로 바뀝니다.`;
+      el.toolNote.textContent = '예시 사진에 규격이 적용된 상태입니다. 끌어서 옮겨 보거나, 내 사진을 고르세요.';
+      document.querySelectorAll('.chip[data-demo]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.demo === d.id)));
+      applyAutoFrame();
+      draw();
+      drawHero();
+    };
+    img.onerror = () => {
+      el.fileHint.textContent = '예시 사진을 불러오지 못했습니다. 내 사진을 골라 주세요.';
+    };
+    img.src = d.src;
+  }
+
   async function openFile(file) {
     if (!file) return;
     el.fileHint.textContent = '사진을 읽는 중…';
@@ -70,15 +217,17 @@
       } else {
         bmp = await loadViaImg(file);
       }
-      state.bmp = bmp;
-      state.name = (file.name || 'photo').replace(/\.[^.]+$/, '');
+      state.img = bmp;
+      state.demo = null; state.auto = false;
       state.rot = 0; state.zoom = 1; state.panX = 0; state.panY = 0;
-      el.zoom.value = '100'; el.zoomOut.textContent = '100%';
+      syncZoom();
       el.stage.classList.add('has-photo');
       el.saveJpg.disabled = false; el.saveSheet.disabled = false;
-      const mmW = (bmp.width / DPI) * 25.4, mmH = (bmp.height / DPI) * 25.4;
-      el.fileHint.textContent = `${bmp.width}×${bmp.height}px · 300dpi 기준 ${mmW.toFixed(0)}×${mmH.toFixed(0)}mm · ${(file.size / 1048576).toFixed(2)}MB`;
-      el.stageNote.textContent = '끌어서 옮기고, 확대로 맞추세요. 가이드 선은 참고용입니다.';
+      const w = imgW(bmp), h = imgH(bmp);
+      const mmW = (w / DPI) * 25.4, mmH = (h / DPI) * 25.4;
+      el.fileHint.textContent = `${w}×${h}px · 300dpi 기준 ${mmW.toFixed(0)}×${mmH.toFixed(0)}mm · ${(file.size / 1048576).toFixed(2)}MB`;
+      el.toolNote.textContent = '내 사진으로 작업 중입니다. 사진은 브라우저 밖으로 나가지 않습니다.';
+      document.querySelectorAll('.chip[data-demo]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
       draw();
     } catch (e) {
       el.fileHint.textContent = '이 파일은 브라우저가 열지 못했습니다. JPG나 PNG로 저장한 뒤 다시 시도해 주세요.';
@@ -95,85 +244,50 @@
     });
   }
 
-  /* ---------- 그리기 ---------- */
-  function paint(ctx, W, H, withGuides) {
-    ctx.clearRect(0, 0, W, H);
-    if (!state.bmp) return;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, W, H);
-    const iw = state.bmp.width, ih = state.bmp.height;
-    const rad = (state.rot * Math.PI) / 180;
-    const quarter = state.rot % 180 !== 0;
-    const rw = quarter ? ih : iw, rh = quarter ? iw : ih;
-    const base = Math.max(W / rw, H / rh);
-    const s = base * state.zoom;
-    ctx.save();
-    ctx.translate(W / 2 + state.panX * W, H / 2 + state.panY * H);
-    ctx.rotate(rad);
-    ctx.scale(s, s);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(state.bmp, -iw / 2, -ih / 2);
-    ctx.restore();
-    if (withGuides) drawGuides(ctx, W, H);
-  }
-
-  function drawGuides(ctx, W, H) {
-    const lines = [
-      [0.08, '머리 위 여백'],
-      [0.44, '눈높이'],
-      [0.82, '턱선'],
-    ];
-    ctx.save();
-    ctx.lineWidth = Math.max(1, W / 400);
-    ctx.strokeStyle = 'rgba(32,199,184,.85)';
-    ctx.setLineDash([W / 60, W / 90]);
-    const fs = Math.max(9, W / 30);
-    ctx.font = `600 ${fs}px system-ui, sans-serif`;
-    lines.forEach(([f, label], i) => {
-      const y = Math.round(H * f) + 0.5;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      const tw = ctx.measureText(label).width;
-      ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(6,17,34,.72)';
-      ctx.fillRect(4, y - fs - 3, tw + 10, fs + 6);
-      ctx.fillStyle = '#bff7f0';
-      ctx.fillText(label, 9, y - 5);
-      ctx.setLineDash([W / 60, W / 90]);
-    });
-    ctx.setLineDash([]);
-    ctx.strokeStyle = 'rgba(255,255,255,.55)';
-    ctx.lineWidth = Math.max(1, W / 600);
-    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
-    ctx.restore();
-  }
-
+  /* ---------- 미리보기 ---------- */
+  let sheetRaf = 0;
   function draw() {
-    const W = el.canvas.width, H = el.canvas.height;
-    const ctx = el.canvas.getContext('2d');
-    paint(ctx, W, H, el.guides.checked);
+    drawPhoto(el.canvas.getContext('2d'), el.canvas.width, el.canvas.height, { guides: el.guides.checked, labels: true });
+    if (sheetRaf) return;
+    sheetRaf = requestAnimationFrame(() => { sheetRaf = 0; drawSheetPreview(); });
+  }
+
+  function drawSheetPreview() {
+    if (!state.img) return;
+    const sheet = buildSheet(600, 900);
+    const c = el.sheetPrev;
+    c.width = sheet.width; c.height = sheet.height;
+    c.getContext('2d').drawImage(sheet, 0, 0);
+    const l = sheet.__layout;
+    el.sheetCap.textContent = `4×6인치 한 장에 ${l.cols}×${l.rows} = ${l.cols * l.rows}장 · 재단선 포함`;
   }
 
   /* ---------- 조작 ---------- */
-  function setZoom(v) {
-    state.zoom = v / 100;
-    el.zoomOut.textContent = `${v}%`;
+  el.zoom.addEventListener('input', (e) => {
+    state.auto = false;
+    state.zoom = Number(e.target.value) / 100;
+    el.zoomOut.textContent = `${e.target.value}%`;
     draw();
-  }
-
-  el.zoom.addEventListener('input', (e) => setZoom(Number(e.target.value)));
-  el.rotL.addEventListener('click', () => { state.rot = (state.rot + 270) % 360; draw(); });
-  el.rotR.addEventListener('click', () => { state.rot = (state.rot + 90) % 360; draw(); });
-  el.fit.addEventListener('click', () => { state.panX = 0; state.panY = 0; state.rot = 0; el.zoom.value = '100'; setZoom(100); });
+  });
+  el.rotL.addEventListener('click', () => { state.auto = false; state.rot = (state.rot + 270) % 360; draw(); });
+  el.rotR.addEventListener('click', () => { state.auto = false; state.rot = (state.rot + 90) % 360; draw(); });
+  el.fit.addEventListener('click', () => {
+    state.rot = 0; state.panX = 0; state.panY = 0;
+    if (state.auto && state.demo) applyAutoFrame();
+    else { state.zoom = 1; syncZoom(); }
+    draw();
+  });
   el.guides.addEventListener('change', draw);
 
   let drag = null;
   el.canvas.addEventListener('pointerdown', (e) => {
-    if (!state.bmp) return;
+    if (!state.img) return;
     el.canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, px: state.panX, py: state.panY };
   });
   el.canvas.addEventListener('pointermove', (e) => {
     if (!drag) return;
+    state.auto = false;
     const rect = el.canvas.getBoundingClientRect();
     state.panX = drag.px + (e.clientX - drag.x) / rect.width;
     state.panY = drag.py + (e.clientY - drag.y) / rect.height;
@@ -183,8 +297,8 @@
   el.canvas.addEventListener('pointerup', endDrag);
   el.canvas.addEventListener('pointercancel', endDrag);
 
-  /* ---------- 파일 선택 / 드래그 ---------- */
   el.file.addEventListener('change', (e) => openFile(e.target.files && e.target.files[0]));
+  el.pickChip.addEventListener('click', () => el.file.click());
   ['dragenter', 'dragover'].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach((t) => el.drop.addEventListener(t, (e) => { e.preventDefault(); el.drop.classList.remove('is-over'); }));
   el.drop.addEventListener('drop', (e) => {
@@ -192,11 +306,24 @@
     if (f) openFile(f);
   });
 
+  document.querySelectorAll('.chip[data-demo]').forEach((chip) => {
+    chip.addEventListener('click', () => startDemo(chip.dataset.demo));
+  });
+
+  document.querySelectorAll('.example-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      startDemo(card.dataset.demo);
+      selectPreset(card.dataset.preset);
+      const tool = document.getElementById('tool');
+      if (tool) tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   /* ---------- 저장 ---------- */
   function renderExportCanvas(W, H) {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
-    paint(c.getContext('2d'), W, H, false);
+    drawPhoto(c.getContext('2d'), W, H, { guides: false });
     return c;
   }
 
@@ -235,7 +362,7 @@
   function safeName(s) { return String(s).replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 40); }
 
   el.saveJpg.addEventListener('click', async () => {
-    if (!state.bmp) return;
+    if (!state.img) return;
     el.saveJpg.disabled = true;
     const [W, H] = state.preset.px;
     const blob = await withDpi(await toBlob(renderExportCanvas(W, H)));
@@ -245,9 +372,9 @@
   });
 
   el.saveSheet.addEventListener('click', async () => {
-    if (!state.bmp) return;
+    if (!state.img) return;
     el.saveSheet.disabled = true;
-    const sheet = buildSheet();
+    const sheet = buildSheet(1200, 1800);
     const blob = await withDpi(await toBlob(sheet));
     save(blob, `인화시트_${safeName(state.preset.name)}_4x6_${stamp()}.jpg`);
     const info = sheet.__layout;
@@ -255,41 +382,122 @@
     el.saveSheet.disabled = false;
   });
 
-  function buildSheet() {
-    const SW = 1200, SH = 1800;       // 4×6in @300dpi
-    const gap = 36, margin = 36;      // 3mm 간격·여백
-    const [pw, ph] = state.preset.px;
+  /* ---------- 인화 시트 ---------- */
+  function layoutSheet(SW, SH, pw, ph) {
+    const gap = Math.round(SW * 0.03), margin = Math.round(SW * 0.03);
     const cols = Math.max(1, Math.floor((SW - 2 * margin + gap) / (pw + gap)));
     const rows = Math.max(1, Math.floor((SH - 2 * margin + gap) / (ph + gap)));
+    const gridW = cols * pw + (cols - 1) * gap;
+    const gridH = rows * ph + (rows - 1) * gap;
+    return { gap, margin, cols, rows, gridW, gridH, x0: Math.round((SW - gridW) / 2), y0: Math.round((SH - gridH) / 2) };
+  }
+
+  function sheetFromPhoto(photo, SW, SH) {
+    const pw = photo.width, ph = photo.height;
+    const L = layoutSheet(SW, SH, pw, ph);
     const c = document.createElement('canvas');
     c.width = SW; c.height = SH;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, SW, SH);
-    const photo = renderExportCanvas(pw, ph);
-    const gridW = cols * pw + (cols - 1) * gap;
-    const gridH = rows * ph + (rows - 1) * gap;
-    const x0 = Math.round((SW - gridW) / 2);
-    const y0 = Math.round((SH - gridH) / 2);
-    for (let r = 0; r < rows; r++) {
-      for (let k = 0; k < cols; k++) {
-        ctx.drawImage(photo, x0 + k * (pw + gap), y0 + r * (ph + gap), pw, ph);
+    for (let r = 0; r < L.rows; r++) {
+      for (let k = 0; k < L.cols; k++) {
+        ctx.drawImage(photo, L.x0 + k * (pw + L.gap), L.y0 + r * (ph + L.gap), pw, ph);
       }
     }
-    ctx.strokeStyle = 'rgba(0,0,0,.35)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 8]);
-    for (let k = 0; k <= cols; k++) {
-      const x = Math.round(x0 - gap / 2 + k * (pw + gap)) + 0.5;
-      ctx.beginPath(); ctx.moveTo(x, y0 - gap / 2); ctx.lineTo(x, y0 + gridH + gap / 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,.3)';
+    ctx.lineWidth = Math.max(1, Math.round(SW / 600));
+    ctx.setLineDash([Math.round(SW / 130), Math.round(SW / 170)]);
+    for (let k = 0; k <= L.cols; k++) {
+      const x = Math.round(L.x0 - L.gap / 2 + k * (pw + L.gap)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, L.y0 - L.gap / 2); ctx.lineTo(x, L.y0 + L.gridH + L.gap / 2); ctx.stroke();
     }
-    for (let r = 0; r <= rows; r++) {
-      const y = Math.round(y0 - gap / 2 + r * (ph + gap)) + 0.5;
-      ctx.beginPath(); ctx.moveTo(x0 - gap / 2, y); ctx.lineTo(x0 + gridW + gap / 2, y); ctx.stroke();
+    for (let r = 0; r <= L.rows; r++) {
+      const y = Math.round(L.y0 - L.gap / 2 + r * (ph + L.gap)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(L.x0 - L.gap / 2, y); ctx.lineTo(L.x0 + L.gridW + L.gap / 2, y); ctx.stroke();
     }
     ctx.setLineDash([]);
-    c.__layout = { cols, rows };
+    c.__layout = L;
     return c;
+  }
+
+  function buildSheet(SW, SH) {
+    const k = SW / 1200;
+    const [PW, PH] = state.preset.px;
+    const photo = renderExportCanvas(Math.round(PW * k), Math.round(PH * k));
+    return sheetFromPhoto(photo, SW, SH);
+  }
+
+  /* ---------- 히어로: 원본 → 자른 결과 → 인화 시트 ---------- */
+  function drawHero() {
+    const d = DEMOS.find((x) => x.id === (state.demo || 'man')) || DEMOS[0];
+    const preset = PRESETS.find((p) => p.id === state.preset.id) || PRESETS[0];
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const [PW, PH] = preset.px;
+      const f = autoFrame(PW, PH, iw, ih, preset, d.face);
+      const s = Math.max(PW / iw, PH / ih) * f.zoom;
+
+      /* 1) 원본 위에 규격 프레임 */
+      const cb = el.heroBefore, W = cb.width, H = cb.height;
+      const bx = cb.getContext('2d');
+      const cover = Math.max(W / iw, H / ih);
+      const dw = iw * cover, dh = ih * cover;
+      bx.clearRect(0, 0, W, H);
+      bx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      const x0 = (iw / 2 - (PW / 2 + f.panX * PW) / s) * cover;
+      const x1 = (iw / 2 + (PW / 2 - f.panX * PW) / s) * cover;
+      const y0 = (ih / 2 - (PH / 2 + f.panY * PH) / s) * cover;
+      const y1 = (ih / 2 + (PH / 2 - f.panY * PH) / s) * cover;
+      const rw = Math.min(W, Math.max(10, x1 - x0)), rh = Math.min(H, Math.max(10, y1 - y0));
+      bx.save();
+      bx.fillStyle = 'rgba(6,17,34,.66)';
+      bx.beginPath(); bx.rect(0, 0, W, H); bx.rect(x0, y0, rw, rh); bx.fill('evenodd');
+      bx.strokeStyle = 'rgba(127,233,222,.95)';
+      bx.lineWidth = 3;
+      bx.setLineDash([14, 10]);
+      bx.strokeRect(x0, y0, rw, rh);
+      bx.restore();
+
+      withTempState({ img, demo: null, zoom: f.zoom, panX: f.panX, panY: f.panY, rot: 0, preset }, () => {
+        /* 2) 자른 결과 */
+        const ca = el.heroAfter;
+        drawPhoto(ca.getContext('2d'), ca.width, ca.height, { guides: true, labels: false });
+
+        /* 3) 4×6 인화 시트 */
+        const cs = el.heroSheet;
+        const k = cs.width / 1200;
+        const photo = renderExportCanvas(Math.round(PW * k), Math.round(PH * k));
+        const sheet = sheetFromPhoto(photo, cs.width, cs.height);
+        const sc = cs.getContext('2d');
+        sc.clearRect(0, 0, cs.width, cs.height);
+        sc.drawImage(sheet, 0, 0);
+      });
+    };
+    img.src = d.src;
+  }
+
+  /* ---------- 규격별 예시 카드 ---------- */
+  function drawExamples() {
+    document.querySelectorAll('.example-card').forEach((card) => {
+      const canvas = card.querySelector('canvas');
+      if (!canvas) return;
+      const d = DEMOS.find((x) => x.id === card.dataset.demo) || DEMOS[0];
+      const preset = PRESETS.find((p) => p.id === card.dataset.preset) || PRESETS[0];
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const W = canvas.width, H = canvas.height;
+        const f = autoFrame(W, H, iw, ih, preset, d.face);
+        withTempState({ img, demo: null, zoom: f.zoom, panX: f.panX, panY: f.panY, rot: 0, preset }, () => {
+          drawPhoto(canvas.getContext('2d'), W, H, { guides: false });
+        });
+      };
+      img.src = d.src;
+    });
   }
 
   /* ---------- 검사기 ---------- */
@@ -298,7 +506,7 @@
     if (!f) return;
     try {
       const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }).catch(() => loadViaImg(f));
-      const w = bmp.width, h = bmp.height;
+      const w = imgW(bmp), h = imgH(bmp);
       const mmW = (w / DPI) * 25.4, mmH = (h / DPI) * 25.4;
       const ratio = w / h;
       const hits = PRESETS.filter((p) => {
@@ -328,13 +536,14 @@
   /* ---------- 규격표 ---------- */
   function renderSpecTable() {
     el.specRows.innerHTML = PRESETS.map((p) => {
-      const mm = fmtMm(p);
       const r = (p.px[0] / p.px[1]).toFixed(3);
-      return `<tr><td><b>${p.name}</b></td><td>${mm}</td><td>${p.px[0]}×${p.px[1]}</td><td>${r}</td><td>${p.note}</td></tr>`;
+      return `<tr><td><b>${p.name}</b></td><td>${fmtMm(p)}</td><td>${p.px[0]}×${p.px[1]}</td><td>${r}</td><td>${p.note}</td></tr>`;
     }).join('');
   }
 
   renderPresets();
   renderSpecTable();
   selectPreset(state.preset.id);
+  startDemo('man');
+  drawExamples();
 })();
