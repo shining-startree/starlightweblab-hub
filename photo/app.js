@@ -104,7 +104,7 @@
   }
 
   function drawGuides(ctx, W, H, labels) {
-    const fs = Math.max(9, Math.round(W / 28));
+    const fs = Math.max(9, Math.round(W / 32));
     const dash = [Math.max(4, W / 48), Math.max(3, W / 90)];
     ctx.save();
     ctx.lineWidth = Math.max(1, W / 420);
@@ -453,10 +453,10 @@
       const y1 = (ih / 2 + (PH / 2 - f.panY * PH) / s) * cover;
       const rw = Math.min(W, Math.max(10, x1 - x0)), rh = Math.min(H, Math.max(10, y1 - y0));
       bx.save();
-      bx.fillStyle = 'rgba(6,17,34,.66)';
+      bx.fillStyle = 'rgba(6,17,34,.54)';
       bx.beginPath(); bx.rect(0, 0, W, H); bx.rect(x0, y0, rw, rh); bx.fill('evenodd');
       bx.strokeStyle = 'rgba(127,233,222,.95)';
-      bx.lineWidth = 3;
+      bx.lineWidth = 4;
       bx.setLineDash([14, 10]);
       bx.strokeRect(x0, y0, rw, rh);
       bx.restore();
