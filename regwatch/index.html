@@ -195,6 +195,7 @@
     overflow: auto; max-height: 520px;
     font-family: var(--mono); font-size: .76rem; line-height: 1.65;
     color: var(--ink-200); tab-size: 1;
+    white-space: pre-wrap; overflow-wrap: anywhere;
   }
   .rw-json code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -359,6 +360,7 @@
     .rw-audit { max-width: none; }
   }
   @media (max-width: 640px) {
+    .site-nav { gap: 12px; font-size: .8rem; }
     .rw-hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.2rem); }
     .rw-json { font-size: .71rem; max-height: 400px; padding: 14px 12px; }
     .rw-code { font-size: .74rem; padding: 13px 14px; }
@@ -386,7 +388,7 @@
     </a>
     <nav class="site-nav" aria-label="Site">
       <a href="#demo">Demo</a>
-      <a href="#compare">Compare</a>
+      <a href="#compare" class="hide-sm">Compare</a>
       <a href="#sources" class="hide-sm">Sources</a>
       <a href="#pricing">Pricing</a>
       <a href="#install">Install</a>
