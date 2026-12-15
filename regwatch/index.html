@@ -318,7 +318,7 @@
   .rw-tier { display: flex; flex-direction: column; }
   .rw-tier .eyebrow { margin-bottom: 14px; align-self: flex-start; }
   .rw-tier h3 { margin: 0 0 8px; font-size: 1.06rem; font-weight: 660; }
-  .rw-tier .rw-amount { font-family: var(--mono); font-size: .8rem; color: var(--teal-300); margin: 0 0 12px; }
+  .rw-tier .rw-amount { font-family: var(--mono); font-size: 1rem; font-weight: 620; color: var(--ink-100); margin: 0 0 12px; letter-spacing: -.01em; }
   .rw-tier p { font-size: .84rem; color: var(--color-text-secondary); margin: 0 0 12px; }
   .rw-tier p code { overflow-wrap: anywhere; }
   .rw-tier ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; font-size: .83rem; color: var(--color-text-secondary); }
@@ -372,6 +372,9 @@
     .rw-src tbody th { white-space: normal; }
     .rw-limit { grid-template-columns: minmax(0, 1fr); }
     .rw-tab { padding: 9px 10px; font-size: .76rem; }
+    .rw-tabs, .rw-install-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .rw-tabs::-webkit-scrollbar, .rw-install-tabs::-webkit-scrollbar { display: none; }
+    .rw-tab { flex: 0 0 auto; }
     .rw-facts { gap: 4px 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
