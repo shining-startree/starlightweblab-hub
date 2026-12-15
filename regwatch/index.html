@@ -91,13 +91,14 @@
   .rw-facts b { color: var(--ink-100); font-variant-numeric: tabular-nums; font-weight: 640; }
 
   .rw-audit {
-    display: flex; gap: 12px; align-items: flex-start;
-    margin: 24px 0 0; padding: 14px 16px;
+    display: grid; gap: 10px; justify-items: start;
+    margin: 24px 0 0; padding: 15px 18px;
     border: 1px solid var(--color-border); border-radius: var(--rad-lg);
-    background: var(--color-surface-sunken); max-width: 460px;
+    background: var(--color-surface-sunken); max-width: 520px;
   }
-  .rw-audit img { height: 26px; width: auto; flex: 0 0 auto; margin-top: 2px; }
-  .rw-audit p { margin: 0; font-size: var(--type-xs); color: var(--color-text-muted); line-height: 1.55; }
+  .rw-audit a { display: block; line-height: 0; }
+  .rw-audit img { height: 26px; width: auto; }
+  .rw-audit p { margin: 0; font-size: var(--type-xs); color: var(--color-text-muted); line-height: 1.6; }
   .rw-audit strong { color: var(--ink-100); font-weight: 640; }
   .rw-audit a { color: var(--teal-300); }
 
@@ -187,15 +188,27 @@
   .rw-req p { margin: 0; font-size: .82rem; color: var(--color-text-secondary); }
   .rw-req .rw-gets { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
 
-  .rw-resp { position: relative; min-width: 0; }
+  .rw-resp { min-width: 0; }
   .rw-json {
     margin: 0; background: #030B16; border: 1px solid var(--color-border);
-    border-radius: var(--rad-lg); padding: 16px 18px;
+    border-radius: 0 0 var(--rad-lg) var(--rad-lg); padding: 14px 18px;
     overflow: auto; max-height: 520px;
-    font-family: var(--mono); font-size: .76rem; line-height: 1.6;
+    font-family: var(--mono); font-size: .76rem; line-height: 1.65;
     color: var(--ink-200); tab-size: 1;
   }
-  .rw-json code { font: inherit; white-space: pre; }
+  .rw-json code { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* a small title bar above every code block */
+  .rw-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px 8px 14px;
+    background: rgba(11,30,58,.85); border: 1px solid var(--color-border);
+    border-bottom: 1px solid rgba(147,169,194,.12);
+    border-radius: var(--rad-lg) var(--rad-lg) 0 0;
+    font-family: var(--mono); font-size: .66rem; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--color-text-muted);
+  }
+  .rw-bar em { font-style: normal; color: var(--teal-300); }
   .j-key  { color: #7FE9DE; }
   .j-str  { color: #D6C69A; }
   .j-num  { color: #8FB8FF; }
@@ -203,7 +216,6 @@
   .j-null { color: var(--ink-400); }
 
   .rw-copy {
-    position: absolute; top: 10px; right: 10px;
     appearance: none; cursor: pointer; font: inherit; font-family: var(--mono);
     font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
     color: var(--ink-200); background: rgba(11,30,58,.92);
@@ -231,10 +243,10 @@
   .rw-ledger b { color: var(--ink-100); font-variant-numeric: tabular-nums; }
 
   /* code blocks */
-  .rw-snippet { position: relative; margin: 0; }
+  .rw-snippet { margin: 0; }
   .rw-code {
     display: block; margin: 0; background: #030B16;
-    border: 1px solid var(--color-border); border-radius: var(--rad-lg);
+    border: 1px solid var(--color-border); border-radius: 0 0 var(--rad-lg) var(--rad-lg);
     padding: 15px 18px; overflow-x: auto;
     font-family: var(--mono); font-size: .79rem; line-height: 1.6;
     color: var(--ink-200); white-space: pre;
@@ -275,6 +287,8 @@
 
   /* generic card grids */
   .rw-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .rw-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 820px) { .rw-grid.cols-2 { grid-template-columns: minmax(0, 1fr); } }
   .rw-card h3 { display: flex; align-items: baseline; gap: 8px; }
   .rw-card .rw-n { font-family: var(--mono); font-size: .7rem; color: var(--teal-300); }
   .rw-card p { margin: 0 0 10px; font-size: .86rem; color: var(--color-text-secondary); line-height: 1.6; }
@@ -298,13 +312,14 @@
   /* pricing */
   .rw-price { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
   .rw-tier { display: flex; flex-direction: column; }
-  .rw-tier .eyebrow { margin-bottom: 14px; }
+  .rw-tier .eyebrow { margin-bottom: 14px; align-self: flex-start; }
   .rw-tier h3 { margin: 0 0 8px; font-size: 1.06rem; font-weight: 660; }
   .rw-tier .rw-amount { font-family: var(--mono); font-size: .8rem; color: var(--teal-300); margin: 0 0 12px; }
   .rw-tier p { font-size: .84rem; color: var(--color-text-secondary); margin: 0 0 12px; }
+  .rw-tier p code { overflow-wrap: anywhere; }
   .rw-tier ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; font-size: .83rem; color: var(--color-text-secondary); }
-  .rw-tier li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
-  .rw-tier li::before { content: "✓"; color: var(--teal-500); font-size: .8rem; line-height: 1.5; }
+  .rw-tier li { position: relative; padding-left: 21px; line-height: 1.55; }
+  .rw-tier li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--teal-500); font-size: .8rem; }
   .rw-tier .btn { margin-top: auto; align-self: flex-start; }
   .rw-tier.is-feature { border-color: rgba(32,199,184,.45); background: linear-gradient(180deg, rgba(32,199,184,.07), rgba(6,17,34,.75)); }
 
@@ -352,8 +367,6 @@
     .rw-src tbody th { white-space: normal; }
     .rw-limit { grid-template-columns: minmax(0, 1fr); }
     .rw-tab { padding: 9px 10px; font-size: .76rem; }
-    .rw-copy { position: static; justify-self: end; margin: 0 0 8px; }
-    .rw-resp { display: flex; flex-direction: column-reverse; }
     .rw-facts { gap: 4px 14px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -493,7 +506,7 @@
             </p>
           </div>
           <div class="rw-resp">
-            <button class="rw-copy" type="button" data-copy="json-changes">Copy JSON</button>
+            <div class="rw-bar"><span>response · application/json · <em>tier free</em></span><button class="rw-copy" type="button" data-copy="json-changes">Copy JSON</button></div>
             <pre class="rw-json" id="json-changes" tabindex="0"><code>{
  "window_days": 7,
  "new_count": 92,
@@ -569,7 +582,7 @@
             </p>
           </div>
           <div class="rw-resp">
-            <button class="rw-copy" type="button" data-copy="json-search">Copy JSON</button>
+            <div class="rw-bar"><span>response · application/json · <em>tier free</em></span><button class="rw-copy" type="button" data-copy="json-search">Copy JSON</button></div>
             <pre class="rw-json" id="json-search" tabindex="0"><code>{
  "query": "tanker",
  "count": 5,
@@ -642,7 +655,7 @@
             </p>
           </div>
           <div class="rw-resp">
-            <button class="rw-copy" type="button" data-copy="json-deadlines">Copy JSON</button>
+            <div class="rw-bar"><span>response · application/json · <em>tier free</em></span><button class="rw-copy" type="button" data-copy="json-deadlines">Copy JSON</button></div>
             <pre class="rw-json" id="json-deadlines" tabindex="0"><code>{
  "today": "2026-12-15",
  "until": "2027-06-13",
@@ -707,7 +720,7 @@
             </p>
           </div>
           <div class="rw-resp">
-            <button class="rw-copy" type="button" data-copy="json-coverage">Copy JSON</button>
+            <div class="rw-bar"><span>response · application/json · <em>tier free</em></span><button class="rw-copy" type="button" data-copy="json-coverage">Copy JSON</button></div>
             <pre class="rw-json" id="json-coverage" tabindex="0"><code>{
  "collected_at": "2026-12-15T19:45:30Z",
  "document_count": 27334,
@@ -776,7 +789,7 @@
       </div>
 
       <div class="rw-snippet" style="margin-top:22px">
-        <button class="rw-copy" type="button" data-copy="code-curl">Copy</button>
+        <div class="rw-bar"><span>terminal · one POST, no key</span><button class="rw-copy" type="button" data-copy="code-curl">Copy</button></div>
         <pre class="rw-code" id="code-curl"><span class="c"># no key, no account, no session — one POST returns the coverage</span>
 curl -s https://mcp.starlightweblab.com/ \
   -H 'Content-Type: application/json' \
@@ -803,18 +816,18 @@ curl -s https://mcp.starlightweblab.com/ \
 
       <div class="rw-grid" style="margin-bottom:26px">
         <article class="card-panel rw-card">
-          <h3><span class="rw-n">i</span>The files are overwritten</h3>
+          <h3><span class="rw-n">01</span>The files are overwritten</h3>
           <p>OFAC's SDN file, the UN consolidated list and the UK Sanctions List each publish today's state.
             Yesterday's state is gone, so “was this company listed last month, and what exactly changed?” has
             no answer in the source itself.</p>
         </article>
         <article class="card-panel rw-card">
-          <h3><span class="rw-n">ii</span>A change is rarely a new row</h3>
+          <h3><span class="rw-n">02</span>A change is rarely a new row</h3>
           <p>An added alias, a corrected summary, a moved effective date or a relisting all change what a
             compliance answer should say. A feed that only reports additions silently misses them.</p>
         </article>
         <article class="card-panel rw-card">
-          <h3><span class="rw-n">iii</span>One name, five lists</h3>
+          <h3><span class="rw-n">03</span>One name, five lists</h3>
           <p>Whether a party appears on more than one list decides how a deal is treated. Results are drawn
             from each list in turn and each count is reported, so a 19,643-entry feed cannot bury the UK entry
             that matters.</p>
@@ -996,7 +1009,7 @@ curl -s https://mcp.starlightweblab.com/ \
         <h2>Four ways teams use the change feed</h2>
         <p>Each one is a question an assistant can answer in a single tool call, with a document id and a date it can show.</p>
       </div>
-      <div class="rw-grid">
+      <div class="rw-grid cols-2">
         <article class="card-panel rw-card">
           <h3><span class="rw-n">01</span>Trade &amp; export compliance</h3>
           <p class="rw-q">“Our supplier passed screening in October. Has anything changed on it, and what US rules land before renewal?”</p>
@@ -1110,7 +1123,7 @@ curl -s https://mcp.starlightweblab.com/ \
 
       <div class="rw-icode" role="tabpanel" id="icode-cc" aria-labelledby="tab-cc">
         <div class="rw-snippet">
-          <button class="rw-copy" type="button" data-copy="code-cc">Copy</button>
+          <div class="rw-bar"><span>terminal · claude code</span><button class="rw-copy" type="button" data-copy="code-cc">Copy</button></div>
           <pre class="rw-code" id="code-cc"><span class="c"># free tier, no key</span>
 claude mcp add --transport http regwatch https://mcp.starlightweblab.com
 
@@ -1123,7 +1136,7 @@ claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
       <div class="rw-icode" role="tabpanel" id="icode-cd" aria-labelledby="tab-cd" hidden>
         <p>Add to <code>claude_desktop_config.json</code> — the <code>mcp-remote</code> bridge lets the desktop app reach a hosted endpoint.</p>
         <div class="rw-snippet">
-          <button class="rw-copy" type="button" data-copy="code-cd">Copy</button>
+          <div class="rw-bar"><span>claude_desktop_config.json</span><button class="rw-copy" type="button" data-copy="code-cd">Copy</button></div>
           <pre class="rw-code" id="code-cd">{
   "mcpServers": {
     "regwatch": {
@@ -1138,7 +1151,7 @@ claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
       <div class="rw-icode" role="tabpanel" id="icode-cursor" aria-labelledby="tab-cursor" hidden>
         <p>Add to <code>.cursor/mcp.json</code>.</p>
         <div class="rw-snippet">
-          <button class="rw-copy" type="button" data-copy="code-cursor">Copy</button>
+          <div class="rw-bar"><span>.cursor/mcp.json</span><button class="rw-copy" type="button" data-copy="code-cursor">Copy</button></div>
           <pre class="rw-code" id="code-cursor">{
   "mcpServers": {
     "regwatch": {
@@ -1152,7 +1165,7 @@ claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
       <div class="rw-icode" role="tabpanel" id="icode-raw" aria-labelledby="tab-raw" hidden>
         <p>Streamable HTTP, protocol 2025-11-25, JSON responses with no server stream. <code>GET /healthz</code> reports the store size and freshness without an MCP client.</p>
         <div class="rw-snippet">
-          <button class="rw-copy" type="button" data-copy="code-raw">Copy</button>
+          <div class="rw-bar"><span>terminal · JSON-RPC over streamable HTTP</span><button class="rw-copy" type="button" data-copy="code-raw">Copy</button></div>
           <pre class="rw-code" id="code-raw">curl -s https://mcp.starlightweblab.com/ \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
