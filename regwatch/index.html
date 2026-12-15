@@ -188,7 +188,7 @@
   .rw-req p { margin: 0; font-size: .82rem; color: var(--color-text-secondary); }
   .rw-req .rw-gets { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
 
-  .rw-resp { min-width: 0; }
+  .rw-resp { min-width: 0; max-width: 100%; }
   .rw-json {
     margin: 0; background: #030B16; border: 1px solid var(--color-border);
     border-radius: 0 0 var(--rad-lg) var(--rad-lg); padding: 14px 18px;
@@ -202,7 +202,7 @@
   /* a small title bar above every code block */
   .rw-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 10px 8px 14px;
+    padding: 8px 10px 8px 14px; min-width: 0;
     background: rgba(11,30,58,.85); border: 1px solid var(--color-border);
     border-bottom: 1px solid rgba(147,169,194,.12);
     border-radius: var(--rad-lg) var(--rad-lg) 0 0;
@@ -233,7 +233,7 @@
   .rw-chip {
     font-family: var(--mono); font-size: .68rem; color: var(--ink-300);
     border: 1px solid var(--color-border); border-radius: var(--rad-pill);
-    padding: 2px 9px; white-space: nowrap;
+    padding: 2px 9px; white-space: normal; max-width: 100%;
   }
   .rw-ledger {
     display: grid; gap: 2px; margin: 20px 0 0; padding: 16px 18px;
@@ -244,10 +244,11 @@
   .rw-ledger b { color: var(--ink-100); font-variant-numeric: tabular-nums; }
 
   /* code blocks */
-  .rw-snippet { margin: 0; }
+  .rw-snippet { margin: 0; min-width: 0; }
   .rw-code {
     display: block; margin: 0; background: #030B16;
     border: 1px solid var(--color-border); border-radius: 0 0 var(--rad-lg) var(--rad-lg);
+    max-width: 100%;
     padding: 15px 18px; overflow-x: auto;
     font-family: var(--mono); font-size: .79rem; line-height: 1.6;
     color: var(--ink-200); white-space: pre;
@@ -327,7 +328,7 @@
   /* install */
   .rw-install-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
   .rw-icode[hidden] { display: none; }
-  .rw-icode { display: grid; gap: 10px; }
+  .rw-icode { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .rw-icode p { margin: 0; font-size: .82rem; color: var(--color-text-muted); }
   .rw-ilinks { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 20px 0 0; font-size: .84rem; }
   .rw-ilinks a { color: var(--teal-300); }
@@ -363,7 +364,7 @@
     .site-nav { gap: 12px; font-size: .8rem; }
     .rw-hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.2rem); }
     .rw-json { font-size: .71rem; max-height: 400px; padding: 14px 12px; }
-    .rw-code { font-size: .74rem; padding: 13px 14px; }
+    .rw-code { font-size: .74rem; padding: 13px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .rw-src { font-size: .8rem; }
     .rw-src th, .rw-src td { padding: 10px 8px; }
     .rw-src tbody th { white-space: normal; }
