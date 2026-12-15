@@ -41,7 +41,7 @@ app = FastAPI(
         "**Authentication** — call through Zyla API Hub or RapidAPI; the gateway's proxy "
         "headers are verified server-side. Direct calls need `X-API-Key`."
     ),
-    servers=[{"url": "https://api.starlightweblab.com", "description": "Production"}],
+    servers=[{"url": "https://starlight-apis.onrender.com", "description": "Production"}],
     contact={"name": "Starlight Web Lab", "email": "hello@starlightweblab.com",
              "url": "https://starlightweblab.com"},
     license_info={"name": "Commercial API license", "url": "https://starlightweblab.com/apis/terms"},
@@ -254,6 +254,10 @@ def v1_trademark_search(request: Request,
 
 # ------------------------------------------------------------------ openapi
 
+def _public_base() -> str:
+    return os.environ.get("PUBLIC_BASE_URL", "https://starlight-apis.onrender.com").rstrip("/")
+
+
 def _build_spec() -> dict:
     from fastapi.openapi.utils import get_openapi
     spec = get_openapi(
@@ -261,7 +265,7 @@ def _build_spec() -> dict:
         version=app.version,
         description=app.description,
         routes=app.routes,
-        servers=[{"url": "https://api.starlightweblab.com", "description": "Production"}],
+        servers=[{"url": _public_base(), "description": "Production"}],
         contact=app.contact,
         license_info=app.license_info,
     )
@@ -279,7 +283,7 @@ def _build_spec() -> dict:
         "English summary.\n\n"
         "All responses are normalized, derived JSON."
     )
-    spec["servers"] = [{"url": "https://api.starlightweblab.com", "description": "Production"}]
+    spec["servers"] = [{"url": _public_base(), "description": "Production"}]
     spec.setdefault("components", {}).setdefault("securitySchemes", {}).update({
         "ZylaAPIKey": {"type": "apiKey", "in": "header", "name": "X-Zyla-API-Key",
                        "description": "Injected by Zyla API Hub."},
