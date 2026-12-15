@@ -55,6 +55,7 @@
   }
 
   /* hero */
+  main section[id] { scroll-margin-top: 80px; }
   .rw-hero { padding: clamp(40px, 6vw, 76px) 0 clamp(24px, 3vw, 38px); }
   .rw-hero-grid {
     display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
@@ -326,6 +327,11 @@
   .rw-tier li { position: relative; padding-left: 21px; line-height: 1.55; }
   .rw-tier li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--teal-500); font-size: .8rem; }
   .rw-tier .btn { margin-top: auto; align-self: flex-start; }
+  .rw-tier .btn-ghost {
+    background: rgba(16,42,76,.6); color: var(--ink-100);
+    border: 1px solid var(--color-border-strong); box-shadow: none;
+  }
+  .rw-tier .btn-ghost:hover { border-color: var(--teal-500); color: var(--teal-300); filter: none; }
   .rw-tier.is-feature { border-color: rgba(32,199,184,.45); background: linear-gradient(180deg, rgba(32,199,184,.07), rgba(6,17,34,.75)); }
 
   /* install */
@@ -1078,7 +1084,7 @@ curl -s https://mcp.starlightweblab.com/ \
             <li><code>since_days</code> up to 90, <code>limit</code> up to 20, <code>days_ahead</code> up to 365</li>
             <li>Every response carries <code>tier: "free"</code>, so an agent knows what it got</li>
           </ul>
-          <a class="btn" href="#install">Connect without a key</a>
+          <a class="btn btn-ghost" href="#install">Connect without a key</a>
         </article>
 
         <article class="card-panel rw-tier is-feature">
@@ -1104,7 +1110,7 @@ curl -s https://mcp.starlightweblab.com/ \
             <li>Same five tools, same store</li>
             <li>Upgrade inside MCPize when you outgrow 50 calls</li>
           </ul>
-          <a class="btn" href="https://mcpize.com/mcp/regwatch" rel="noopener">Get an MCPize key</a>
+          <a class="btn btn-ghost" href="https://mcpize.com/mcp/regwatch" rel="noopener">Get an MCPize key</a>
         </article>
       </div>
       <p class="rw-note">
