@@ -173,7 +173,11 @@ def meta() -> dict:
 
 
 @app.post("/v1/normalize", tags=["normalize"],
-          summary="한국어 문서에서 주소·사업자번호·날짜·금액·연락처를 구조화")
+          summary="Extract and normalize Korean document fields",
+          description="Turns receipt, contract, invoice or notice text into structured JSON: road-name "
+                      "and lot-number addresses, 사업자등록번호 with checksum, ISO dates, KRW amounts "
+                      "(억/만/천 and 한글 금액), phones in E.164, company names, labelled fields, and "
+                      "masked 주민등록번호/카드번호. Batch up to 10 documents per call.")
 def v1_normalize(body: NormalizeRequest, request: Request,
                  zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
                  rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
@@ -200,7 +204,10 @@ def v1_normalize(body: NormalizeRequest, request: Request,
 
 
 @app.post("/v1/verify-business", tags=["verify"],
-          summary="사업자등록번호 체크섬 검증 + 국세청 사업 상태(계속/휴업/폐업)")
+          summary="Verify a Korean business registration number",
+          description="Checks the 10-digit 사업자등록번호 checksum offline and, when the National Tax "
+                      "Service provider is configured, returns current status (계속/휴업/폐업), tax type "
+                      "and optional 진위확인 with 대표자명 + 개업일자.")
 def v1_verify_business(body: VerifyBusinessRequest, request: Request,
                        zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
                        rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
@@ -216,7 +223,9 @@ def v1_verify_business(body: VerifyBusinessRequest, request: Request,
 
 
 @app.post("/v1/verify-address", tags=["verify"],
-          summary="도로명/지번 주소 파싱·표준화·문법 검증")
+          summary="Parse and validate a Korean address",
+          description="Splits a road-name (도로명) or lot-number (지번) address into 시도/시군구/도로명/"
+                      "건물번호/상세, returns a canonical single-line form and flags incomplete input.")
 def v1_verify_address(body: VerifyAddressRequest, request: Request,
                       zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
                       rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
@@ -232,7 +241,9 @@ def v1_verify_address(body: VerifyAddressRequest, request: Request,
 
 
 @app.get("/v1/trademark/search", tags=["trademark"],
-         summary="KIPRIS 한국 상표 검색(정규화·영문 요약)")
+         summary="Search Korean trademarks (KIPRIS)",
+         description="Searches KIPRIS trademark data and returns normalized status slugs and a one-line "
+                     "English summary per record.")
 def v1_trademark_search(request: Request,
                         q: str = Query(..., description="상표명 또는 검색어", examples=["스타라이트"]),
                         page: int = Query(1, ge=1, le=50),
