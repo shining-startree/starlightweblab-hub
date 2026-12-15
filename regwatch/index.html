@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RegWatch — regulatory and sanctions change history as an MCP server | Starlight Web Lab</title>
-<meta name="description" content="An MCP server that keeps the change history official lists throw away: US Federal Register, OFAC SDN, the UN consolidated list and the UK Sanctions List — 27,334 documents, with delistings, relistings and alias changes kept as revisions.">
+<title>RegWatch — sanctions and regulatory change history as an MCP server</title>
+<meta name="description" content="A hosted MCP server that keeps the change history five official lists overwrite: US Federal Register, OFAC SDN, the UN consolidated list, the UK Sanctions List and UK legislation. 27,334 documents, daily collection, five read-only tools — free with no key.">
 <link rel="canonical" href="https://starlightweblab.com/regwatch/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0B1E3A">
@@ -12,33 +12,353 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Starlight Web Lab">
 <meta property="og:title" content="RegWatch — the change history official lists overwrite">
-<meta property="og:description" content="US Federal Register, OFAC SDN, UN and UK sanctions lists as an MCP server. 27,334 documents, delistings and alias changes kept as revisions.">
+<meta property="og:description" content="Five official sources as one MCP server: what changed, when, and in which field — 27,334 documents, free with no key, $19/month for full windows.">
 <meta property="og:url" content="https://starlightweblab.com/regwatch/">
 <meta property="og:image" content="https://starlightweblab.com/regwatch/regwatch-icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="RegWatch — regulatory change history as an MCP server">
-<meta name="twitter:description" content="27,334 documents from five official sources, with the delistings, relistings and alias changes the source files overwrite.">
+<meta name="twitter:description" content="27,334 documents from five official sources, with the delistings, relistings and field edits the source files overwrite.">
 <meta name="twitter:image" content="https://starlightweblab.com/regwatch/regwatch-icon-512.png">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../styles.css?v=8">
 <style>
-  .rw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-  .rw-list li { border-left: 3px solid var(--color-accent, #20C7B8); padding-left: 14px; }
-  .rw-list h3 { margin: 0 0 6px; font-size: 1rem; letter-spacing: .01em; }
-  .rw-list p { margin: 0; color: var(--color-text-secondary); }
-  .rw-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  .rw-table th, .rw-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(11,30,58,.12); vertical-align: top; }
-  .rw-table th { font-weight: 620; }
-  .rw-code { display: block; background: #0B1E3A; color: #E7F5F3; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: .85rem; line-height: 1.5; white-space: pre; }
-  .rw-links { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 0; margin: 0; list-style: none; }
-  .rw-grid { display: grid; gap: 22px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .rw-icon { width: 64px; height: 64px; border-radius: 16px; }
+  /* ── RegWatch page components (built on the hub tokens) ───────────── */
+  .rw-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--teal-300);
+    margin: 0 0 14px;
+  }
+  .rw-eyebrow::after {
+    content: ""; flex: 1; height: 1px; max-width: 120px;
+    background: linear-gradient(90deg, rgba(127,233,222,.45), transparent);
+  }
+
+  .rw-live {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .05em;
+    color: var(--teal-300); background: rgba(32,199,184,.10);
+    border: 1px solid rgba(32,199,184,.34); border-radius: var(--rad-pill);
+    padding: 5px 12px; text-decoration: none;
+  }
+  .rw-live b { color: var(--ink-100); font-weight: 620; }
+  .rw-live i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--teal-400);
+    flex: 0 0 auto; animation: rw-pulse 2.8s ease-out infinite;
+  }
+  @keyframes rw-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(53,218,203,.55); }
+    70%  { box-shadow: 0 0 0 7px rgba(53,218,203,0); }
+    100% { box-shadow: 0 0 0 0 rgba(53,218,203,0); }
+  }
+
+  /* hero */
+  .rw-hero { padding: clamp(40px, 6vw, 76px) 0 clamp(24px, 3vw, 38px); }
+  .rw-hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    gap: clamp(28px, 4vw, 52px); align-items: center;
+  }
+  .rw-hero h1 {
+    font-size: clamp(1.95rem, 3.7vw, 3.1rem); line-height: 1.1;
+    letter-spacing: var(--tracking-display); font-weight: 690;
+    margin: 0 0 16px; max-width: 20ch;
+  }
+  .rw-hero h1 em { font-style: normal; color: var(--teal-300); }
+  .rw-hero p.lede {
+    font-size: clamp(.98rem, 1.25vw, 1.08rem); color: var(--color-text-secondary);
+    max-width: 58ch; margin: 0 0 24px;
+  }
+  .rw-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .rw-cta .btn { margin-top: 0; }
+  .rw-cta-ghost {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 18px; border-radius: var(--rad-pill);
+    border: 1px solid var(--color-border-strong); color: var(--color-text);
+    font-size: var(--type-sm); font-weight: 600; background: rgba(16,42,76,.45);
+  }
+  .rw-cta-ghost:hover { text-decoration: none; border-color: var(--teal-500); color: var(--teal-300); }
+  .rw-cta-price { font-size: var(--type-sm); color: var(--color-text-muted); }
+  .rw-cta-price a { color: var(--teal-300); }
+
+  .rw-facts {
+    display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 0;
+    margin: 22px 0 0; list-style: none;
+    font-size: var(--type-sm); color: var(--color-text-muted);
+  }
+  .rw-facts li { display: flex; align-items: baseline; gap: 7px; }
+  .rw-facts b { color: var(--ink-100); font-variant-numeric: tabular-nums; font-weight: 640; }
+
+  .rw-audit {
+    display: flex; gap: 12px; align-items: flex-start;
+    margin: 24px 0 0; padding: 14px 16px;
+    border: 1px solid var(--color-border); border-radius: var(--rad-lg);
+    background: var(--color-surface-sunken); max-width: 460px;
+  }
+  .rw-audit img { height: 26px; width: auto; flex: 0 0 auto; margin-top: 2px; }
+  .rw-audit p { margin: 0; font-size: var(--type-xs); color: var(--color-text-muted); line-height: 1.55; }
+  .rw-audit strong { color: var(--ink-100); font-weight: 640; }
+  .rw-audit a { color: var(--teal-300); }
+
+  /* example session card */
+  .rw-session {
+    border: 1px solid var(--color-border-strong); border-radius: var(--rad-xl);
+    background: linear-gradient(180deg, rgba(16,42,76,.92), rgba(4,14,28,.96));
+    box-shadow: var(--elev-3); overflow: hidden;
+  }
+  .rw-session-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 15px; border-bottom: 1px solid var(--color-border);
+    font-family: var(--mono); font-size: .7rem; color: var(--color-text-muted);
+    letter-spacing: .02em;
+  }
+  .rw-dots { display: inline-flex; gap: 5px; }
+  .rw-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(147,169,194,.32); }
+  .rw-dots span:first-child { background: rgba(32,199,184,.75); }
+  .rw-session-tag {
+    margin-left: auto; font-size: .62rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--teal-300);
+    border: 1px solid rgba(32,199,184,.3); border-radius: var(--rad-pill);
+    padding: 2px 8px;
+  }
+  .rw-session-body { display: grid; gap: 11px; padding: 16px 16px 4px; }
+  .rw-msg { font-size: .88rem; line-height: 1.5; margin: 0; }
+  .rw-msg-user {
+    justify-self: end; max-width: 90%;
+    background: rgba(32,199,184,.13); border: 1px solid rgba(32,199,184,.32);
+    color: var(--ink-100); padding: 9px 13px;
+    border-radius: 14px 14px 4px 14px;
+  }
+  .rw-msg-tool {
+    font-family: var(--mono); font-size: .74rem; color: var(--ink-200);
+    background: rgba(4,14,28,.82); border: 1px solid var(--color-border);
+    border-left: 2px solid var(--teal-500); border-radius: 8px;
+    padding: 9px 12px; display: grid; gap: 3px;
+  }
+  .rw-msg-tool b { color: var(--teal-300); font-weight: 600; }
+  .rw-msg-tool span { color: var(--ink-300); }
+  .rw-msg-bot {
+    max-width: 94%; padding: 9px 13px; color: var(--color-text-secondary);
+    background: rgba(16,42,76,.55); border: 1px solid var(--color-border);
+    border-radius: 14px 14px 14px 4px;
+  }
+  .rw-session-foot {
+    padding: 10px 16px 13px; font-size: .68rem; color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border); margin-top: 12px;
+    font-family: var(--mono);
+  }
+
+  /* tabs */
+  .rw-tabs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--color-border); margin: 0 0 22px;
+  }
+  .rw-tab {
+    appearance: none; background: transparent; border: 0;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    color: var(--color-text-muted); font: inherit; font-family: var(--mono);
+    font-size: .82rem; padding: 10px 14px; cursor: pointer;
+    border-radius: var(--rad-sm) var(--rad-sm) 0 0;
+  }
+  .rw-tab:hover { color: var(--ink-100); background: rgba(147,169,194,.06); }
+  .rw-tab[aria-selected="true"] {
+    color: var(--teal-300); border-bottom-color: var(--teal-500);
+    background: rgba(32,199,184,.08);
+  }
+
+  .rw-demo { display: block; }
+  .rw-panel[hidden] { display: none; }
+  .rw-panel { display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); gap: 18px; }
+  .rw-req {
+    background: var(--color-surface-sunken); border: 1px solid var(--color-border);
+    border-radius: var(--rad-xl); padding: 20px 20px 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .rw-req h3 { margin: 0; font-family: var(--mono); font-size: .95rem; color: var(--teal-300); font-weight: 600; }
+  .rw-req dl { margin: 0; display: grid; gap: 8px; }
+  .rw-req dt { font-family: var(--mono); font-size: .74rem; color: var(--ink-100); }
+  .rw-req dd { margin: 0; font-size: .82rem; color: var(--color-text-muted); line-height: 1.5; }
+  .rw-req .rw-args {
+    font-family: var(--mono); font-size: .78rem; color: var(--ink-200);
+    background: rgba(4,14,28,.6); border: 1px solid var(--color-border);
+    border-radius: var(--rad-md); padding: 8px 10px; overflow-x: auto; white-space: pre;
+  }
+  .rw-req p { margin: 0; font-size: .82rem; color: var(--color-text-secondary); }
+  .rw-req .rw-gets { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--color-border); }
+
+  .rw-resp { position: relative; min-width: 0; }
+  .rw-json {
+    margin: 0; background: #030B16; border: 1px solid var(--color-border);
+    border-radius: var(--rad-lg); padding: 16px 18px;
+    overflow: auto; max-height: 520px;
+    font-family: var(--mono); font-size: .76rem; line-height: 1.6;
+    color: var(--ink-200); tab-size: 1;
+  }
+  .rw-json code { font: inherit; white-space: pre; }
+  .j-key  { color: #7FE9DE; }
+  .j-str  { color: #D6C69A; }
+  .j-num  { color: #8FB8FF; }
+  .j-bool { color: #F2A0B5; }
+  .j-null { color: var(--ink-400); }
+
+  .rw-copy {
+    position: absolute; top: 10px; right: 10px;
+    appearance: none; cursor: pointer; font: inherit; font-family: var(--mono);
+    font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--ink-200); background: rgba(11,30,58,.92);
+    border: 1px solid var(--color-border-strong); border-radius: var(--rad-pill);
+    padding: 5px 11px;
+  }
+  .rw-copy:hover { color: var(--teal-300); border-color: var(--teal-500); }
+  .rw-copy[data-done="1"] { color: var(--teal-300); border-color: var(--teal-500); }
+
+  .rw-note {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+    margin: 14px 0 0; font-size: .78rem; color: var(--color-text-muted);
+  }
+  .rw-chip {
+    font-family: var(--mono); font-size: .68rem; color: var(--ink-300);
+    border: 1px solid var(--color-border); border-radius: var(--rad-pill);
+    padding: 2px 9px; white-space: nowrap;
+  }
+  .rw-ledger {
+    display: grid; gap: 2px; margin: 20px 0 0; padding: 16px 18px;
+    border: 1px solid var(--color-border); border-left: 2px solid var(--teal-500);
+    border-radius: var(--rad-md); background: var(--color-surface-sunken);
+    font-size: .84rem; color: var(--color-text-secondary);
+  }
+  .rw-ledger b { color: var(--ink-100); font-variant-numeric: tabular-nums; }
+
+  /* code blocks */
+  .rw-snippet { position: relative; margin: 0; }
+  .rw-code {
+    display: block; margin: 0; background: #030B16;
+    border: 1px solid var(--color-border); border-radius: var(--rad-lg);
+    padding: 15px 18px; overflow-x: auto;
+    font-family: var(--mono); font-size: .79rem; line-height: 1.6;
+    color: var(--ink-200); white-space: pre;
+  }
+  .rw-code .c { color: var(--ink-400); }
+  .rw-code .k { color: var(--teal-300); }
+
+  /* comparison table */
+  .rw-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--rad-lg); }
+  .rw-cmp {
+    width: 100%; min-width: 780px; border-collapse: separate; border-spacing: 0;
+    font-size: .82rem;
+  }
+  .rw-cmp th, .rw-cmp td {
+    padding: 11px 14px; text-align: left; vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .rw-cmp thead th {
+    font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--color-text-muted); font-weight: 600; background: rgba(6,17,34,.6);
+    border-bottom: 1px solid var(--color-border-strong); white-space: nowrap;
+  }
+  .rw-cmp thead th.ours { color: var(--teal-300); }
+  .rw-cmp tbody th {
+    font-weight: 600; color: var(--ink-100); font-size: .8rem;
+    background: rgba(6,17,34,.35); width: 155px;
+  }
+  .rw-cmp td.ours { background: rgba(32,199,184,.055); color: var(--color-text); }
+  .rw-cmp td { color: var(--color-text-secondary); }
+  .rw-cmp tbody tr:last-child th, .rw-cmp tbody tr:last-child td { border-bottom: 0; }
+  .rw-cmp .dim { color: var(--ink-400); }
+  .rw-cmp small { display: block; color: var(--ink-400); font-size: .72rem; margin-top: 3px; }
+
+  .rw-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
+  .rw-duo h3 { margin: 0 0 10px; font-size: .95rem; }
+  .rw-duo ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .84rem; color: var(--color-text-secondary); }
+  .rw-duo li::marker { color: var(--teal-500); }
+
+  /* generic card grids */
+  .rw-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .rw-card h3 { display: flex; align-items: baseline; gap: 8px; }
+  .rw-card .rw-n { font-family: var(--mono); font-size: .7rem; color: var(--teal-300); }
+  .rw-card p { margin: 0 0 10px; font-size: .86rem; color: var(--color-text-secondary); line-height: 1.6; }
+  .rw-card p:last-child { margin-bottom: 0; }
+  .rw-card .rw-q {
+    font-family: var(--mono); font-size: .76rem; color: var(--teal-300);
+    border-left: 2px solid rgba(32,199,184,.4); padding-left: 10px; margin: 12px 0;
+  }
+  .rw-card ul { margin: 0; padding-left: 17px; display: grid; gap: 6px; font-size: .82rem; color: var(--color-text-secondary); }
+
+  /* sources table */
+  .rw-src { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .rw-src th, .rw-src td { text-align: left; padding: 12px 12px; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+  .rw-src thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--color-text-muted); font-weight: 600; }
+  .rw-src td:last-child, .rw-src th:last-child { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rw-src tbody th { font-weight: 600; color: var(--ink-100); white-space: nowrap; }
+  .rw-src .sum { background: rgba(32,199,184,.06); font-weight: 640; color: var(--ink-100); }
+  .rw-src ul { margin: 0; padding-left: 16px; display: grid; gap: 5px; color: var(--color-text-secondary); font-size: .82rem; }
+  .rw-src b { color: var(--ink-100); }
+
+  /* pricing */
+  .rw-price { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .rw-tier { display: flex; flex-direction: column; }
+  .rw-tier .eyebrow { margin-bottom: 14px; }
+  .rw-tier h3 { margin: 0 0 8px; font-size: 1.06rem; font-weight: 660; }
+  .rw-tier .rw-amount { font-family: var(--mono); font-size: .8rem; color: var(--teal-300); margin: 0 0 12px; }
+  .rw-tier p { font-size: .84rem; color: var(--color-text-secondary); margin: 0 0 12px; }
+  .rw-tier ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; font-size: .83rem; color: var(--color-text-secondary); }
+  .rw-tier li { display: grid; grid-template-columns: 16px 1fr; gap: 8px; }
+  .rw-tier li::before { content: "✓"; color: var(--teal-500); font-size: .8rem; line-height: 1.5; }
+  .rw-tier .btn { margin-top: auto; align-self: flex-start; }
+  .rw-tier.is-feature { border-color: rgba(32,199,184,.45); background: linear-gradient(180deg, rgba(32,199,184,.07), rgba(6,17,34,.75)); }
+
+  /* install */
+  .rw-install-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rw-icode[hidden] { display: none; }
+  .rw-icode { display: grid; gap: 10px; }
+  .rw-icode p { margin: 0; font-size: .82rem; color: var(--color-text-muted); }
+  .rw-ilinks { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; padding: 0; margin: 20px 0 0; font-size: .84rem; }
+  .rw-ilinks a { color: var(--teal-300); }
+
+  /* limits */
+  .rw-limits { display: grid; gap: 0; border-top: 1px solid var(--color-border); }
+  .rw-limit { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid var(--color-border); }
+  .rw-limit h3 { margin: 0; font-size: .9rem; font-weight: 620; }
+  .rw-limit p { margin: 0; font-size: .85rem; color: var(--color-text-secondary); }
+
+  /* faq */
+  .rw-faq { display: grid; gap: 0; border-top: 1px solid var(--color-border); }
+  .rw-faq details { border-bottom: 1px solid var(--color-border); padding: 4px 0; }
+  .rw-faq summary {
+    cursor: pointer; list-style: none; padding: 14px 30px 14px 0; position: relative;
+    font-size: .92rem; font-weight: 600; color: var(--ink-100);
+  }
+  .rw-faq summary::-webkit-details-marker { display: none; }
+  .rw-faq summary::after {
+    content: "+"; position: absolute; right: 6px; top: 12px;
+    font-family: var(--mono); font-size: 1.05rem; color: var(--teal-400);
+  }
+  .rw-faq details[open] summary::after { content: "−"; }
+  .rw-faq p { margin: 0 0 16px; font-size: .86rem; color: var(--color-text-secondary); max-width: 78ch; }
+
+  @media (max-width: 960px) {
+    .rw-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .rw-hero h1 { max-width: none; }
+    .rw-panel { grid-template-columns: minmax(0, 1fr); }
+    .rw-audit { max-width: none; }
+  }
   @media (max-width: 640px) {
-    .rw-table { font-size: .85rem; }
-    .rw-table th, .rw-table td { padding: 7px 6px; }
-    .rw-table thead th:first-child { min-width: 84px; }
+    .rw-hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.2rem); }
+    .rw-json { font-size: .71rem; max-height: 400px; padding: 14px 12px; }
+    .rw-code { font-size: .74rem; padding: 13px 14px; }
+    .rw-src { font-size: .8rem; }
+    .rw-src th, .rw-src td { padding: 10px 8px; }
+    .rw-src tbody th { white-space: normal; }
+    .rw-limit { grid-template-columns: minmax(0, 1fr); }
+    .rw-tab { padding: 9px 10px; font-size: .76rem; }
+    .rw-copy { position: static; justify-self: end; margin: 0 0 8px; }
+    .rw-resp { display: flex; flex-direction: column-reverse; }
+    .rw-facts { gap: 4px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rw-live i { animation: none; }
+    html { scroll-behavior: auto; }
   }
 </style>
 </head>
@@ -52,224 +372,870 @@
       <span>Starlight Web Lab<small>tools &amp; data</small></span>
     </a>
     <nav class="site-nav" aria-label="Site">
-      <a href="#sources">Sources</a>
-      <a href="#tools">Tools</a>
+      <a href="#demo">Demo</a>
+      <a href="#compare">Compare</a>
+      <a href="#sources" class="hide-sm">Sources</a>
       <a href="#pricing">Pricing</a>
       <a href="#install">Install</a>
-      <a href="#limits">Limits</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
 
-  <section class="hero">
-    <div class="wrap">
-      <span class="eyebrow">MCP server · 27,334 documents · 5 official sources</span>
-      <img class="rw-icon" src="../regwatch-icon.png" width="64" height="64" alt="RegWatch">
-      <h1 style="font-size:var(--type-2xl);letter-spacing:var(--tracking-display);line-height:1.12;margin:14px 0 14px">
-        When a listing changes, the source overwrites it.<br>RegWatch keeps the day it changed.
-      </h1>
-      <p style="max-width:62ch;color:var(--color-text-secondary);font-size:1.05rem">
-        A sanctions designation, a delisting, an alias added to a company, a rule whose effective date moved —
-        the official files publish the current state only. RegWatch reads them every day, compares them with
-        yesterday, and serves the difference as an MCP server, so an assistant can answer
-        <em>“when did this change, and what exactly changed?”</em>
-      </p>
-      <ul class="hero-facts" style="margin:22px 0 0">
-        <li><strong>27,334</strong> documents</li>
-        <li><strong>5</strong> sources</li>
-        <li><strong>5</strong> tools</li>
-        <li><strong>Free</strong> no key needed</li>
-      </ul>
-      <p style="margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <a href="https://mcpize.com/check/results/bf473269-49ed-40eb-8729-c6a81fd62420" rel="noopener"><img src="https://mcpize.com/badge/health/47156956f62fd009bd731902502595845c2a707e67aa2d1cfae2a71a6ad4e624" alt="MCPize health audit: grade A+, 95 out of 100" height="24"></a>
-        <span style="color:var(--color-text-secondary);font-size:.9rem">Independent 7-dimension audit, 2026-12-16: <strong>A+ 95/100</strong> — protocol, reliability and trust 100.</span>
-      </p>
-      <p style="margin-top:22px">
-        <a class="btn btn-primary" href="#install">Connect it to your client</a>
-        <a class="btn" href="#pricing">Free vs $19/month</a>
-        <a class="btn" href="https://mcptry.com/servers/com.starlightweblab/regwatch" rel="noopener">See the listing on mcptry</a>
-      </p>
+  <!-- ── hero ─────────────────────────────────────────────────────── -->
+  <section class="rw-hero">
+    <div class="wrap rw-hero-grid">
+      <div>
+        <a class="rw-live" href="https://mcp.starlightweblab.com/healthz" rel="noopener">
+          <i aria-hidden="true"></i>
+          <span>endpoint live · last collection <b>2026-12-15 19:45 UTC</b></span>
+        </a>
+
+        <h1 style="margin-top:18px">The list is overwritten every morning. <em>RegWatch keeps the diff.</em></h1>
+
+        <p class="lede">
+          A hosted MCP server for the change history of five official sources — the US Federal Register,
+          OFAC SDN, the UN consolidated list, the UK Sanctions List and UK legislation.
+          Your assistant asks what changed, when, and in which field; it gets JSON carrying the document id,
+          the dates and the source URL, instead of scrolling a page that has already moved on.
+        </p>
+
+        <div class="rw-cta">
+          <a class="btn" href="#install">Start free — no key</a>
+          <a class="rw-cta-ghost" href="#demo">See a real response <span aria-hidden="true">↓</span></a>
+          <span class="rw-cta-price">or <a href="#pricing">$19/month</a> for full windows</span>
+        </div>
+
+        <ul class="rw-facts">
+          <li><b>27,334</b> documents</li>
+          <li><b>5</b> official sources</li>
+          <li><b>5</b> read-only tools</li>
+          <li><b>168 ms</b> audited latency</li>
+          <li><b>Free</b> without a key</li>
+        </ul>
+
+        <div class="rw-audit">
+          <a href="https://mcpize.com/check/results/bf473269-49ed-40eb-8729-c6a81fd62420" rel="noopener">
+            <img src="https://mcpize.com/badge/health/47156956f62fd009bd731902502595845c2a707e67aa2d1cfae2a71a6ad4e624" alt="MCPize health audit: grade A+, 95 out of 100" height="26">
+          </a>
+          <p>
+            Independent seven-dimension audit, scanned <strong>2026-12-15</strong>:
+            <strong>A+ 95/100</strong> — clarity 100, protocol 100, reliability 100, trust 100,
+            safety 87, market 65. Authentication scores 0 <em>by design</em>: the free tier answers without a key.
+            <a href="https://mcpize.com/check/results/bf473269-49ed-40eb-8729-c6a81fd62420" rel="noopener">Read the checks</a>.
+          </p>
+        </div>
+      </div>
+
+      <figure class="rw-session" style="margin:0">
+        <div class="rw-session-bar">
+          <span class="rw-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>claude · regwatch · 5 tools</span>
+          <span class="rw-session-tag">Real responses</span>
+        </div>
+        <div class="rw-session-body">
+          <p class="rw-msg rw-msg-user">Which US rules come into force next, and did anything land on the sanctions lists this week?</p>
+          <p class="rw-msg rw-msg-tool">
+            <span><b>get_deadlines</b> {} → 11 deadlines</span>
+            <span>next: EPA air-plan correction, in 1 day</span>
+          </p>
+          <p class="rw-msg rw-msg-bot">
+            The soonest is an EPA air-plan correction effective <strong>2026-12-16</strong> (1 day).
+            The one that touches trade is CBP's <em>Heightened Requirements for Foreign Importers of Record</em>,
+            effective <strong>2027-01-05</strong> — 21 days out — with 9 more before 2027-06-13.
+          </p>
+          <p class="rw-msg rw-msg-tool">
+            <span><b>get_changes</b> {"since_days":7} → 215 new · 0 revised</span>
+            <span>OFAC 8 · UK sanctions 4 · Federal Register 162 · UK legislation 41</span>
+          </p>
+          <p class="rw-msg rw-msg-bot">
+            Eight new OFAC designations and four on the UK list this week. Nothing was amended in place,
+            so there are no revisions to report — that is itself the answer, and the ledger below says so.
+          </p>
+        </div>
+        <figcaption class="rw-session-foot">captured 2026-12-16 05:41 KST · free tier · tier: "free"</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="section" id="why">
+  <!-- ── demo ─────────────────────────────────────────────────────── -->
+  <section class="section" id="demo">
     <div class="wrap">
+      <p class="rw-eyebrow">01 — Live responses</p>
       <div class="section-head">
-        <h2>What is actually hard to get</h2>
-        <p>Not the list. The history of the list.</p>
+        <h2>Try it before you install it</h2>
+        <p>
+          Every panel is the actual JSON the endpoint returned on 2026-12-16 05:41 KST, trimmed to the first rows.
+          Long arrays are cut for the page and marked; the whole payload arrives through the same fields.
+        </p>
       </div>
-      <div class="rw-grid">
-        <article class="card-panel">
-          <h3>The files are overwritten</h3>
-          <p>OFAC's SDN file, the UN consolidated list and the UK Sanctions List each publish today's state. Yesterday's state is gone, so “was this company listed last month?” has no answer in the source itself.</p>
+
+      <div class="rw-tabs" role="tablist" aria-label="Tool responses">
+        <button class="rw-tab" role="tab" id="tab-changes" aria-controls="panel-changes" aria-selected="true">get_changes</button>
+        <button class="rw-tab" role="tab" id="tab-search" aria-controls="panel-search" aria-selected="false" tabindex="-1">search_documents</button>
+        <button class="rw-tab" role="tab" id="tab-deadlines" aria-controls="panel-deadlines" aria-selected="false" tabindex="-1">get_deadlines</button>
+        <button class="rw-tab" role="tab" id="tab-coverage" aria-controls="panel-coverage" aria-selected="false" tabindex="-1">get_coverage</button>
+      </div>
+
+      <div class="rw-demo">
+        <div class="rw-panel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0">
+          <div class="rw-req">
+            <h3>get_changes</h3>
+            <div class="rw-args">{"since_days": 7}</div>
+            <dl>
+              <dt>since_days</dt><dd>Look-back window, counted back from today (UTC). 1–365; the free tier caps it at 90.</dd>
+              <dt>jurisdiction · source</dt><dd>Optional narrowing to <code>US</code>, <code>UK</code> or <code>UN</code>, or to one of the five lists.</dd>
+            </dl>
+            <p class="rw-gets">
+              Documents first seen in the window, plus every field-level revision recorded in it —
+              designation, delisting, relisting, a moved effective date, an added alias.
+            </p>
+          </div>
+          <div class="rw-resp">
+            <button class="rw-copy" type="button" data-copy="json-changes">Copy JSON</button>
+            <pre class="rw-json" id="json-changes" tabindex="0"><code>{
+ "window_days": 7,
+ "new_count": 92,
+ "changed_count": 0,
+ "new_by_source": {
+  "legislation.gov.uk": 41,
+  "Federal Register": 162,
+  "UK Sanctions List": 4,
+  "OFAC SDN": 8
+ },
+ "changed_by_source": {},
+ "per_source_limit": 40,
+ "baseline_by_source": {
+  "OFAC SDN": 19635,
+  "UK Sanctions List": 1
+ },
+ "baseline_note": "baseline entries were already on the source list before RegWatch started watching it; their original designation date was never observed, so they are excluded from new_documents",
+ "new_documents": [
+  {
+   "id": "us-fr-2026-25485",
+   "source": "Federal Register",
+   "jurisdiction": "US",
+   "doc_type": "Proposed Rule",
+   "title": "Notification of Availability and Request for Comment: Revision to the Voluntary Standard for Non-Full-Size Baby Cribs and Play Yards",
+   "agency": "CPSC",
+   "published": "2026-12-15",
+   "effective_on": "",
+   "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25485/notification-of-availability-and-request-for-comment-revision-to-the-voluntary-standard-for",
+   "summary": "The U.S. Consumer Product Safety Commission (Commission or CPSC) has two mandatory rules that incorporate by reference applicable provisions of ASTM F406-24, Standard Consumer Safety Specification for Non-Full-Size Baby Cribs/Play Yards. These mandatory rules are: (1) Safety Standard for Non-Full-Size Baby Cribs, and (2) Safety Standard for Play Yards. ASTM notified the Commission that it has revised ASTM F406-24. CPSC seeks comment on whether the revisions in ASTM F406-26 improve the safety of non-full-size cribs and play yards.",
+   "content_hash": "c4961806950b37100a00d10efbed2629",
+   "first_seen": "2026-12-15T19:45:21Z",
+   "last_seen": "2026-12-15T19:45:21Z",
+   "revision_count": 0,
+   "status": "active",
+   "baseline": 0
+  },
+  {
+   "id": "uk-leg-a6c863b4df18f6b4",
+   "source": "legislation.gov.uk",
+   "jurisdiction": "UK",
+   "doc_type": "IMMIGRATION",
+   "title": "The Immigration (Control of Entry through Republic of Ireland) (Amendment) Order 2026",
+   "agency": "UK",
+   "published": "2026-12-15",
+   "effective_on": "",
+   "url": "http://www.legislation.gov.uk/id/uksi/2026/1344",
+   "summary": "",
+   "content_hash": "67eb5d3ea2315cae9ba05743524bc90c",
+   "first_seen": "2026-12-15T19:45:25Z",
+   "last_seen": "2026-12-15T19:45:25Z",
+   "revision_count": 0,
+   "status": "active",
+   "baseline": 0
+  }
+ ],
+ "changed_documents": [],
+ "tier": "free"
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="rw-panel" role="tabpanel" id="panel-search" aria-labelledby="tab-search" tabindex="0" hidden>
+          <div class="rw-req">
+            <h3>search_documents</h3>
+            <div class="rw-args">{"query": "tanker", "limit": 5}</div>
+            <dl>
+              <dt>query</dt><dd>Matched against titles, summaries and alternate names — OFAC aka/fka/nka, UN aliases, UK name variants.</dd>
+              <dt>limit</dt><dd>Rows returned, 10 by default, 20 on the free tier.</dd>
+            </dl>
+            <p class="rw-gets">
+              Matches are drawn from each list in turn, so one large feed cannot fill the page:
+              <code>by_source</code> counts every match, <code>returned_by_source</code> only what this response carries.
+            </p>
+          </div>
+          <div class="rw-resp">
+            <button class="rw-copy" type="button" data-copy="json-search">Copy JSON</button>
+            <pre class="rw-json" id="json-search" tabindex="0"><code>{
+ "query": "tanker",
+ "count": 5,
+ "limit": 5,
+ "by_source": {
+  "OFAC SDN": 160,
+  "UK Sanctions List": 22,
+  "UN Consolidated": 10
+ },
+ "returned_by_source": {
+  "OFAC SDN": 2,
+  "UK Sanctions List": 1,
+  "UN Consolidated": 2
+ },
+ "note": "matches are drawn from each list in turn; by_source counts every match found, returned_by_source only the rows in this response",
+ "results": [
+  {
+   "id": "ofac-sdn-15036",
+   "jurisdiction": "US",
+   "source": "OFAC SDN",
+   "agency": "IRAN",
+   "doc_type": "sanctions-vessel",
+   "title": "ARTAVIL",
+   "published": "2026-12-09",
+   "effective_on": "",
+   "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=15036",
+   "status": "active"
+  },
+  {
+   "id": "un-sc-6908671",
+   "jurisdiction": "UN",
+   "source": "UN Consolidated",
+   "agency": "DPRK",
+   "doc_type": "sanctions-entity",
+   "title": "FIRST OIL JV CO LTD",
+   "published": "2018-03-30",
+   "effective_on": "",
+   "url": "https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list",
+   "status": "active"
+  },
+  {
+   "id": "uk-sl-DPR0096",
+   "jurisdiction": "UK",
+   "source": "UK Sanctions List",
+   "agency": "The Democratic People's Republic of Korea (Sanctions) (EU Exit) Regulations 2019",
+   "doc_type": "sanctions-ship",
+   "title": "Chon Myong 1",
+   "published": "2018-03-30",
+   "effective_on": "",
+   "url": "https://search-uk-sanctions-list.service.gov.uk/",
+   "status": "active"
+  }
+ ],
+ "tier": "free"
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="rw-panel" role="tabpanel" id="panel-deadlines" aria-labelledby="tab-deadlines" tabindex="0" hidden>
+          <div class="rw-req">
+            <h3>get_deadlines</h3>
+            <div class="rw-args">{}</div>
+            <dl>
+              <dt>days_ahead</dt><dd>How far to look, 180 by default, 365 maximum on the free tier.</dd>
+              <dt>jurisdiction</dt><dd>Optional <code>US</code>, <code>UK</code> or <code>UN</code>.</dd>
+            </dl>
+            <p class="rw-gets">
+              Upcoming effective dates in order, each with the days remaining — the field the source pages print
+              but never collect into one list.
+            </p>
+          </div>
+          <div class="rw-resp">
+            <button class="rw-copy" type="button" data-copy="json-deadlines">Copy JSON</button>
+            <pre class="rw-json" id="json-deadlines" tabindex="0"><code>{
+ "today": "2026-12-15",
+ "until": "2027-06-13",
+ "count": 11,
+ "deadlines": [
+  {
+   "id": "us-fr-2026-25328",
+   "jurisdiction": "US",
+   "agency": "EPA",
+   "doc_type": "Rule",
+   "title": "Air Plan Partial Approval and Partial Conditional Approval; South Carolina; Minor Source Permit Program Revisions and Control of Oxides of Nitrogen and Source Testing Requirements; Correction",
+   "effective_on": "2026-12-16",
+   "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25328/air-plan-partial-approval-and-partial-conditional-approval-south-carolina-minor-source-permit",
+   "days_left": 1
+  },
+  {
+   "id": "us-fr-2026-24092",
+   "jurisdiction": "US",
+   "agency": "EPA",
+   "doc_type": "Rule",
+   "title": "Air Quality Plan; California; San Diego County Air Pollution Control District; Landfill Flares",
+   "effective_on": "2026-12-28",
+   "url": "https://www.federalregister.gov/documents/2026/11/27/2026-24092/air-quality-plan-california-san-diego-county-air-pollution-control-district-landfill-flares",
+   "days_left": 13
+  },
+  {
+   "id": "us-fr-2026-22213",
+   "jurisdiction": "US",
+   "agency": "CPSC",
+   "doc_type": "Rule",
+   "title": "Safety Standard for Automatic Residential Garage Door Operators",
+   "effective_on": "2026-12-29",
+   "url": "https://www.federalregister.gov/documents/2026/10/30/2026-22213/safety-standard-for-automatic-residential-garage-door-operators",
+   "days_left": 14
+  },
+  {
+   "id": "us-fr-2026-24153",
+   "jurisdiction": "US",
+   "agency": "CPSC",
+   "doc_type": "Notice",
+   "title": "Civil Penalties; Notice of Adjusted Maximum Amounts",
+   "effective_on": "2027-01-01",
+   "url": "https://www.federalregister.gov/documents/2026/11/27/2026-24153/civil-penalties-notice-of-adjusted-maximum-amounts",
+   "days_left": 17
+  }
+ ],
+ "tier": "free"
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="rw-panel" role="tabpanel" id="panel-coverage" aria-labelledby="tab-coverage" tabindex="0" hidden>
+          <div class="rw-req">
+            <h3>get_coverage</h3>
+            <div class="rw-args">{}</div>
+            <dl>
+              <dt>no arguments</dt><dd>What the store holds, per source, and when it was last read.</dd>
+            </dl>
+            <p class="rw-gets">
+              So an empty search can be read as real coverage rather than a gap — and so an agent can say
+              how fresh its answer is.
+            </p>
+          </div>
+          <div class="rw-resp">
+            <button class="rw-copy" type="button" data-copy="json-coverage">Copy JSON</button>
+            <pre class="rw-json" id="json-coverage" tabindex="0"><code>{
+ "collected_at": "2026-12-15T19:45:30Z",
+ "document_count": 27334,
+ "sources": [
+  {
+   "source": "OFAC SDN",
+   "documents": 19643,
+   "active": 19643,
+   "delisted": 0,
+   "earliest": "2026-12-09",
+   "latest": "2026-12-14",
+   "last_seen": "2026-12-15T19:45:28Z"
+  },
+  {
+   "source": "UK Sanctions List",
+   "documents": 6480,
+   "active": 6480,
+   "delisted": 0,
+   "earliest": "2000-04-12",
+   "latest": "2026-12-15",
+   "last_seen": "2026-12-15T19:45:30Z"
+  },
+  {
+   "source": "UN Consolidated",
+   "documents": 1008,
+   "active": 1008,
+   "delisted": 0,
+   "earliest": "2000-04-12",
+   "latest": "2026-11-24",
+   "last_seen": "2026-12-15T19:45:28Z"
+  },
+  {
+   "source": "Federal Register",
+   "documents": 162,
+   "active": 162,
+   "delisted": 0,
+   "earliest": "2026-10-30",
+   "latest": "2026-12-15",
+   "last_seen": "2026-12-15T19:45:23Z"
+  },
+  {
+   "source": "legislation.gov.uk",
+   "documents": 41,
+   "active": 41,
+   "delisted": 0,
+   "earliest": "2026-12-10",
+   "latest": "2026-12-15",
+   "last_seen": "2026-12-15T19:45:25Z"
+  }
+ ],
+ "tier": "free"
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <p class="rw-note">
+        <span class="rw-chip">showing 2 of the 92 rows returned by get_changes</span>
+        <span class="rw-chip">showing 3 of the 5 rows returned by search_documents</span>
+        <span class="rw-chip">showing 4 of 11 deadlines</span>
+      </p>
+
+      <div class="rw-ledger">
+        <span>This week in the store: <b>215</b> documents were new across the five sources · <b>0</b> in-place revisions recorded · <b>19,636</b> baseline entries carried in and deliberately not reported as new.</span>
+        <span>Nothing has been amended at the source since collection began on 2026-12-09. When one is, it appears here with the field that moved.</span>
+      </div>
+
+      <div class="rw-snippet" style="margin-top:22px">
+        <button class="rw-copy" type="button" data-copy="code-curl">Copy</button>
+        <pre class="rw-code" id="code-curl"><span class="c"># no key, no account, no session — one POST returns the coverage</span>
+curl -s https://mcp.starlightweblab.com/ \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"get_coverage","arguments":{}}}'</pre>
+      </div>
+      <p class="rw-note"><span class="rw-chip">Try that in a terminal — it works as written.</span></p>
+    </div>
+  </section>
+
+  <!-- ── compare ──────────────────────────────────────────────────── -->
+  <section class="section" id="compare">
+    <div class="wrap">
+      <p class="rw-eyebrow">02 — Where it fits</p>
+      <div class="section-head">
+        <h2>Two different jobs get sold as “sanctions data”</h2>
+        <p>
+          A screening engine answers “is this name on a list today”. RegWatch answers “what changed on these lists,
+          and what is about to take effect”. Both are useful; they are not the same purchase. Everything below is
+          from each provider's own documentation, read on 2026-12-16 — check theirs for current terms.
+        </p>
+      </div>
+
+      <div class="rw-grid" style="margin-bottom:26px">
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">i</span>The files are overwritten</h3>
+          <p>OFAC's SDN file, the UN consolidated list and the UK Sanctions List each publish today's state.
+            Yesterday's state is gone, so “was this company listed last month, and what exactly changed?” has
+            no answer in the source itself.</p>
         </article>
-        <article class="card-panel">
-          <h3>Field-level, not just new rows</h3>
-          <p>A designation is not the only change that matters. A summary edit, a moved effective date, a new alias or a relisting all change what a compliance answer should say, and each is recorded as its own revision.</p>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">ii</span>A change is rarely a new row</h3>
+          <p>An added alias, a corrected summary, a moved effective date or a relisting all change what a
+            compliance answer should say. A feed that only reports additions silently misses them.</p>
         </article>
-        <article class="card-panel">
-          <h3>One name is not one list</h3>
-          <p>Whether a party appears on more than one list is the question that decides how a deal is treated. Search returns matches from each list in turn and reports how many each list holds, so one feed cannot crowd out another.</p>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">iii</span>One name, five lists</h3>
+          <p>Whether a party appears on more than one list decides how a deal is treated. Results are drawn
+            from each list in turn and each count is reported, so a 19,643-entry feed cannot bury the UK entry
+            that matters.</p>
+        </article>
+      </div>
+
+      <div class="rw-scroll">
+        <table class="rw-cmp">
+          <caption class="fine" style="text-align:left;font-size:.76rem;padding:0 0 10px">Compared with the three products a buyer usually weighs against it.</caption>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col" class="ours">RegWatch</th>
+              <th scope="col">Watchtower MCP</th>
+              <th scope="col">OpenSanctions API</th>
+              <th scope="col">sanctions.io</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Built for</th>
+              <td class="ours">Change history and deadlines for five official lists</td>
+              <td>Screening a name across ten lists, pay per call</td>
+              <td>The large screening database: 500+ sources, 1.8M+ entities</td>
+              <td>Enterprise AML and sanctions screening</td>
+            </tr>
+            <tr>
+              <th scope="row">Sources</th>
+              <td class="ours">5 official sources, read from the source files<small>Federal Register · OFAC SDN · UN · UK Sanctions · legislation.gov.uk</small></td>
+              <td>10 sanctions and exclusion lists, ~229k parties<small>per the project README</small></td>
+              <td>500+ sources aggregated<small>sanctions, PEPs, watchlists</small></td>
+              <td>80+ lists across 30+ jurisdictions</td>
+            </tr>
+            <tr>
+              <th scope="row">Refresh</th>
+              <td class="ours">Collected once a day<small>timestamp in every response</small></td>
+              <td>Daily</td>
+              <td>~4× a day</td>
+              <td>Every 60 minutes</td>
+            </tr>
+            <tr>
+              <th scope="row">Change history</th>
+              <td class="ours">First-class: new vs revised, field-level, <code>first_seen</code>/<code>last_seen</code> on every row</td>
+              <td>Versioned lists; a watch fires when a name's match set changes</td>
+              <td>Dated bulk snapshots back to ~Jul 2021; deletions via delta files</td>
+              <td>Per-screening audit trail</td>
+            </tr>
+            <tr>
+              <th scope="row">Upcoming effective dates</th>
+              <td class="ours">Yes — <code>get_deadlines</code>, with days remaining</td>
+              <td class="dim">Not a listed tool</td>
+              <td class="dim">Not a listed feature</td>
+              <td class="dim">Not a listed feature</td>
+            </tr>
+            <tr>
+              <th scope="row">MCP</th>
+              <td class="ours">Hosted endpoint, 5 read-only tools, declared output schemas</td>
+              <td>Hosted MCP endpoint</td>
+              <td class="dim">REST API and self-hosted service, not MCP</td>
+              <td class="dim">REST API</td>
+            </tr>
+            <tr>
+              <th scope="row">Price</th>
+              <td class="ours">$0 without a key (300 calls/day per IP) · $19/month flat (1,000 calls)<small>no per-query metering</small></td>
+              <td>$0.02 per screen · $0.01/day per watch</td>
+              <td>Prepaid credits: €0.10 → €0.03 per query<small>commercial licence required</small></td>
+              <td>Annual contract, quote from a calculator</td>
+            </tr>
+            <tr>
+              <th scope="row">To evaluate</th>
+              <td class="ours">Every tool, no account, no card</td>
+              <td>Trial credit on a key</td>
+              <td>2,000 credits; free bulk for non-commercial use</td>
+              <td>Trial account, then a call</td>
+            </tr>
+            <tr>
+              <th scope="row">Name matching</th>
+              <td class="ours">Substring over titles, summaries and aliases — no fuzzy score, no verdict</td>
+              <td>Deterministic, typo-tolerant</td>
+              <td>Fuzzy across scripts, plus LEI/IMO/ISIN/wallet match</td>
+              <td>NLP matching with confidence scores</td>
+            </tr>
+            <tr>
+              <th scope="row">Billing</th>
+              <td class="ours">Monthly, cancel any time, invoice by Polar</td>
+              <td>Pay as you go</td>
+              <td>Prepaid, valid a year</td>
+              <td>Annual term</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rw-duo">
+        <article class="card-panel rw-card">
+          <h3>Buy RegWatch when…</h3>
+          <ul>
+            <li>the question is <strong>“what changed, and when”</strong>, not “is this name listed”.</li>
+            <li>you want the deadline list and the change list from <strong>one call</strong>, in JSON an agent can cite.</li>
+            <li>you would rather pay <strong>$19 flat</strong> than meter every query.</li>
+            <li>you want to judge it <strong>before</strong> signing up — the free tier is the product, not a demo.</li>
+          </ul>
+        </article>
+        <article class="card-panel rw-card">
+          <h3>Buy the others when…</h3>
+          <ul>
+            <li>you need <strong>breadth</strong>: 500+ sources, PEPs, adverse media, 80+ jurisdictions.</li>
+            <li>you need <strong>matching</strong> — transliteration, nicknames, identifiers — with a confidence score to defend.</li>
+            <li>you need <strong>sub-hour</strong> list updates, SOC 2 and a contract your procurement team can sign.</li>
+            <li>A screener plus RegWatch is a reasonable pair; neither replaces the other.</li>
+          </ul>
         </article>
       </div>
     </div>
   </section>
 
+  <!-- ── sources ──────────────────────────────────────────────────── -->
   <section class="section" id="sources">
     <div class="wrap">
+      <p class="rw-eyebrow">03 — What is inside</p>
       <div class="section-head">
-        <h2>The five sources</h2>
-        <p>All public, all free to read, each one a document set that publishes its current state and nothing earlier.</p>
+        <h2>The five sources, counted from the store</h2>
+        <p>
+          All public and key-free, each one a document set that publishes its current state and nothing earlier.
+          Counts read from <code>get_coverage</code> at 2026-12-15 19:45 UTC.
+        </p>
       </div>
-      <table class="rw-table">
-        <thead>
-          <tr><th>Jurisdiction</th><th>Sources inside it</th><th>Documents</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>United States</strong></td>
-            <td><strong>OFAC SDN</strong> — each designated individual, entity, vessel and aircraft with its programme, aliases (aka/fka/nka), title and remarks; delistings and relistings found by comparison.<br><strong>Federal Register</strong> — documents from BIS, FDA, CBP, CPSC, EPA and APHIS, with their dates and the fields that changed.</td>
-            <td>19,805</td>
-          </tr>
-          <tr>
-            <td><strong>United Kingdom</strong></td>
-            <td><strong>UK Sanctions List</strong> (FCDO statutory list) — designated parties merged from the name, address and alias rows by unique ID, with designation date, sanctions imposed and the UK statement of reasons.<br><strong>legislation.gov.uk</strong> — statutory instruments and their revision history, including changes made after publication.</td>
-            <td>6,521</td>
-          </tr>
-          <tr>
-            <td><strong>United Nations</strong></td>
-            <td><strong>Security Council consolidated list</strong> — individuals, entities, vessels and aircraft with the list they fall under, nationality, aliases and the date listed.</td>
-            <td>1,008</td>
-          </tr>
-        </tbody>
-      </table>
-      <p style="margin-top:14px;color:var(--color-text-secondary);font-size:.9rem">
-        Counts read from the hosted store on 2026-12-16. Collections run once a day; the first run for a source is stored as a
-        baseline and is never reported as “newly designated”, because we did not observe that designation.
-      </p>
+      <div class="rw-scroll">
+        <table class="rw-src">
+          <thead>
+            <tr><th scope="col">Jurisdiction</th><th scope="col">Source and what is kept</th><th scope="col">Documents</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">United States</th>
+              <td>
+                <ul>
+                  <li><b>OFAC SDN</b> — every designated individual, entity, vessel and aircraft with programme, aliases (aka/fka/nka), title and remarks; delistings and relistings found by comparing snapshots.</li>
+                  <li><b>Federal Register</b> — BIS, CBP, CPSC, EPA, FDA and APHIS documents with publication and effective dates and the fields that moved.</li>
+                </ul>
+              </td>
+              <td>19,805</td>
+            </tr>
+            <tr>
+              <th scope="row">United Kingdom</th>
+              <td>
+                <ul>
+                  <li><b>UK Sanctions List</b> (FCDO statutory list) — name, address and alias rows grouped by unique ID, with designation date, sanctions imposed and the UK statement of reasons. Designation dates reach back to 2000-04-12.</li>
+                  <li><b>legislation.gov.uk</b> — statutory instruments and their revision history, including changes made after publication.</li>
+                </ul>
+              </td>
+              <td>6,521</td>
+            </tr>
+            <tr>
+              <th scope="row">United Nations</th>
+              <td>
+                <ul>
+                  <li><b>Security Council consolidated list</b> — individuals, entities, vessels and aircraft with the regime they fall under, nationality, aliases and the date listed.</li>
+                </ul>
+              </td>
+              <td>1,008</td>
+            </tr>
+            <tr class="sum">
+              <th scope="row">Total</th>
+              <td>A first load is stored as a baseline and never reported as “newly designated” — we did not observe that designation.</td>
+              <td>27,334</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="tools">
+  <!-- ── use cases ────────────────────────────────────────────────── -->
+  <section class="section" id="use-cases">
     <div class="wrap">
+      <p class="rw-eyebrow">04 — In practice</p>
       <div class="section-head">
-        <h2>Five tools</h2>
-        <p>Written for an assistant to call, not for a human to click.</p>
-      </div>
-      <ul class="rw-list">
-        <li>
-          <h3>get_changes</h3>
-          <p>Documents first seen in the last N days, plus every field-level revision in that window: designation, delisting, relisting, programme or alias change. Results are capped per source, and <code>by_source</code> counts the whole window.</p>
-        </li>
-        <li>
-          <h3>search_documents</h3>
-          <p>Keyword search across titles and summaries, including alternate names, so a company can be found under any listed spelling. Matches are drawn from each list in turn; <code>by_source</code> reports how many each list holds.</p>
-        </li>
-        <li>
-          <h3>get_deadlines</h3>
-          <p>Upcoming regulatory effective dates in order, with the days remaining for each.</p>
-        </li>
-        <li>
-          <h3>get_document</h3>
-          <p>One document in full, with its revision history — every field that changed and when we recorded it.</p>
-        </li>
-        <li>
-          <h3>get_coverage</h3>
-          <p>What the store holds per source and when it was last refreshed, so an empty search can be read as real coverage rather than a gap. No arguments.</p>
-        </li>
-      </ul>
-      <p style="margin-top:18px;color:var(--color-text-secondary);font-size:.92rem">
-        All five tools are read-only, declare an output schema, and answer over stdio (<code>python3 server.py</code>) or
-        the hosted Streamable HTTP endpoint — the same surface on both.
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="pricing">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Three ways in</h2>
-        <p>The direct endpoint is open to try without an account. A subscription raises the budget; an MCPize key works too.</p>
+        <h2>Four ways teams use the change feed</h2>
+        <p>Each one is a question an assistant can answer in a single tool call, with a document id and a date it can show.</p>
       </div>
       <div class="rw-grid">
-        <article class="card-panel">
-          <span class="eyebrow">Free</span>
-          <h3>$0 · no key, no account</h3>
-          <p>Point a client at <code>https://mcp.starlightweblab.com</code> and call the tools. Every tool, every source, the full history — with a smaller window per call (<code>since_days</code> ≤ 90, <code>limit</code> ≤ 20) and a daily call budget per IP. Each response says <code>tier: "free"</code> so an agent knows what it received.</p>
-          <p><a class="btn" href="#install">Connect without a key</a></p>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">01</span>Trade &amp; export compliance</h3>
+          <p class="rw-q">“Our supplier passed screening in October. Has anything changed on it, and what US rules land before renewal?”</p>
+          <ul>
+            <li><code>get_document</code> returns the listing with its revision history and the date we first and last saw it.</li>
+            <li><code>get_deadlines</code> puts CBP and BIS effective dates in one ordered list.</li>
+          </ul>
         </article>
-        <article class="card-panel" style="border-color:var(--color-accent, #20C7B8)">
-          <span class="eyebrow">Direct subscription</span>
-          <h3>$19 / month · 1,000 calls a month</h3>
-          <p>Full windows, no daily budget, billed monthly by card through Polar and cancelled any time. Checkout, invoices and tax are handled by Polar as merchant of record, so the receipt is a proper invoice.</p>
-          <p><a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" rel="noopener">Subscribe — $19/month</a></p>
-          <p style="color:var(--color-text-secondary);font-size:.9rem">
-            The licence key Polar shows at checkout <strong>works immediately</strong>: send it as
-            <code>Authorization: Bearer &lt;key&gt;</code> and the endpoint validates it with Polar on the first call.
-            No email, no waiting for a reply.
-          </p>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">02</span>Agents &amp; automation builders</h3>
+          <p class="rw-q">“Stop paraphrasing a webpage — give me a record I can cite.”</p>
+          <ul>
+            <li>Five tools with declared <em>output schemas</em>, so an agent gets structured JSON, not HTML to guess from.</li>
+            <li>Errors arrive as a readable tool result, never a silent empty list.</li>
+          </ul>
         </article>
-        <article class="card-panel">
-          <span class="eyebrow">MCPize</span>
-          <h3>Free tier with an MCPize key</h3>
-          <p>Prefer the marketplace? The same server is on <a href="https://mcpize.com/mcp/regwatch" rel="noopener">MCPize</a> at <code>https://regwatch.mcpize.run</code> with an MCPize key and 50 calls a month — useful when other MCPize servers already share one key.</p>
-          <p><a class="btn" href="https://mcpize.com/mcp/regwatch" rel="noopener">Get an MCPize key</a></p>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">03</span>Law firms &amp; policy research</h3>
+          <p class="rw-q">“Build the timeline for the memo: what was published, when did it take effect, what changed after.”</p>
+          <ul>
+            <li>Every row carries <code>published</code>, <code>effective_on</code>, <code>first_seen</code>, <code>last_seen</code> and the official URL.</li>
+            <li>UK statutory instruments keep their revision history, not just the final text.</li>
+          </ul>
+        </article>
+        <article class="card-panel rw-card">
+          <h3><span class="rw-n">04</span>Risk &amp; newsroom monitoring</h3>
+          <p class="rw-q">“Give me everything that moved on these five lists since yesterday, capped so one feed cannot crowd the rest.”</p>
+          <ul>
+            <li><code>get_changes</code> with <code>since_days: 1</code>, results capped per source, counts reported for the whole window.</li>
+            <li>A quiet day says so explicitly instead of returning an ambiguous empty array.</li>
+          </ul>
         </article>
       </div>
-      <p style="margin-top:16px;color:var(--color-text-secondary);font-size:.9rem">
-        Prices in US dollars. The subscription is a call budget for the same server, not a different data set:
-        nothing is held back from the free tier.
+    </div>
+  </section>
+
+  <!-- ── pricing ──────────────────────────────────────────────────── -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <p class="rw-eyebrow">05 — Three ways in</p>
+      <div class="section-head">
+        <h2>One server, one data set, three doors</h2>
+        <p>
+          The endpoint is open to try without an account. A subscription raises the call budget; an MCPize key is
+          the route for anyone already using that marketplace. Nothing is held back from the free tier.
+        </p>
+      </div>
+      <div class="rw-price">
+        <article class="card-panel rw-tier">
+          <span class="eyebrow">Free</span>
+          <h3>No key, no account</h3>
+          <p class="rw-amount">$0</p>
+          <p>Point a client at <code>https://mcp.starlightweblab.com</code> and call every tool: all five sources, the full history.</p>
+          <ul>
+            <li>300 calls a day per IP</li>
+            <li><code>since_days</code> up to 90, <code>limit</code> up to 20, <code>days_ahead</code> up to 365</li>
+            <li>Every response carries <code>tier: "free"</code>, so an agent knows what it got</li>
+          </ul>
+          <a class="btn" href="#install">Connect without a key</a>
+        </article>
+
+        <article class="card-panel rw-tier is-feature">
+          <span class="eyebrow">Direct subscription</span>
+          <h3>Full windows</h3>
+          <p class="rw-amount">$19 / month · 1,000 calls</p>
+          <p>No daily budget and no per-call metering. Billed monthly by card through Polar, cancelled any time.</p>
+          <ul>
+            <li>The licence key at checkout works immediately — no email, no waiting</li>
+            <li>Send it as <code>Authorization: Bearer &lt;key&gt;</code>; the endpoint validates it with Polar on the first call</li>
+            <li>Polar is the merchant of record, so the receipt is a proper invoice with tax handled</li>
+          </ul>
+          <a class="btn" href="https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" rel="noopener">Subscribe — $19/month</a>
+        </article>
+
+        <article class="card-panel rw-tier">
+          <span class="eyebrow">MCPize</span>
+          <h3>Already on the marketplace</h3>
+          <p class="rw-amount">Free tier with an MCPize key</p>
+          <p>The same server at <code>https://regwatch.mcpize.run</code> with an MCPize key and 50 calls a month.</p>
+          <ul>
+            <li>Useful when other MCPize servers already share one key</li>
+            <li>Same five tools, same store</li>
+            <li>Upgrade inside MCPize when you outgrow 50 calls</li>
+          </ul>
+          <a class="btn" href="https://mcpize.com/mcp/regwatch" rel="noopener">Get an MCPize key</a>
+        </article>
+      </div>
+      <p class="rw-note">
+        <span class="rw-chip">Prices in US dollars</span>
+        <span class="rw-chip">The subscription buys a call budget, not a different data set</span>
+        <span class="rw-chip">The server is MIT-licensed — self-host it if you would rather not depend on my hosting</span>
       </p>
     </div>
   </section>
 
+  <!-- ── install ──────────────────────────────────────────────────── -->
   <section class="section" id="install">
     <div class="wrap">
+      <p class="rw-eyebrow">06 — Install</p>
       <div class="section-head">
-        <h2>Install</h2>
-        <p>An MCP client and one command. No key on the free tier.</p>
+        <h2>One line, any MCP client</h2>
+        <p>Published in the official MCP Registry as <code>com.starlightweblab/regwatch</code> and hosted on this domain.</p>
       </div>
-      <p>The server is published in the official MCP Registry as <code>com.starlightweblab/regwatch</code> and hosted on our own domain, with the MCPize gateway as the marketplace route. Free tier first:</p>
-      <pre class="rw-code">claude mcp add --transport http regwatch https://mcp.starlightweblab.com</pre>
-      <p style="margin-top:16px">With a $19/month subscription, add the licence key Polar gave you at checkout:</p>
-      <pre class="rw-code">claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
+
+      <div class="rw-install-tabs" role="tablist" aria-label="Install methods">
+        <button class="rw-tab" role="tab" id="tab-cc" aria-controls="icode-cc" aria-selected="true">Claude Code</button>
+        <button class="rw-tab" role="tab" id="tab-cd" aria-controls="icode-cd" aria-selected="false" tabindex="-1">Claude Desktop</button>
+        <button class="rw-tab" role="tab" id="tab-cursor" aria-controls="icode-cursor" aria-selected="false" tabindex="-1">Cursor</button>
+        <button class="rw-tab" role="tab" id="tab-raw" aria-controls="icode-raw" aria-selected="false" tabindex="-1">Raw JSON-RPC</button>
+      </div>
+
+      <div class="rw-icode" role="tabpanel" id="icode-cc" aria-labelledby="tab-cc">
+        <div class="rw-snippet">
+          <button class="rw-copy" type="button" data-copy="code-cc">Copy</button>
+          <pre class="rw-code" id="code-cc"><span class="c"># free tier, no key</span>
+claude mcp add --transport http regwatch https://mcp.starlightweblab.com
+
+<span class="c"># with the $19/month licence key Polar gave you at checkout</span>
+claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
   --header 'Authorization: Bearer YOUR_POLAR_LICENSE_KEY'</pre>
-      <p style="margin-top:16px">Any other client: JSON-RPC over Streamable HTTP (protocol 2025-11-25, JSON responses, no server stream), and <code>GET /healthz</code> reports the store size and freshness without an MCP client.</p>
-      <ul class="rw-links" style="margin-top:18px">
-        <li><a href="https://mcpize.com/mcp/regwatch" rel="noopener">Listing on MCPize (get a key)</a></li>
+        </div>
+      </div>
+
+      <div class="rw-icode" role="tabpanel" id="icode-cd" aria-labelledby="tab-cd" hidden>
+        <p>Add to <code>claude_desktop_config.json</code> — the <code>mcp-remote</code> bridge lets the desktop app reach a hosted endpoint.</p>
+        <div class="rw-snippet">
+          <button class="rw-copy" type="button" data-copy="code-cd">Copy</button>
+          <pre class="rw-code" id="code-cd">{
+  "mcpServers": {
+    "regwatch": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.starlightweblab.com"]
+    }
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="rw-icode" role="tabpanel" id="icode-cursor" aria-labelledby="tab-cursor" hidden>
+        <p>Add to <code>.cursor/mcp.json</code>.</p>
+        <div class="rw-snippet">
+          <button class="rw-copy" type="button" data-copy="code-cursor">Copy</button>
+          <pre class="rw-code" id="code-cursor">{
+  "mcpServers": {
+    "regwatch": {
+      "url": "https://mcp.starlightweblab.com"
+    }
+  }
+}</pre>
+        </div>
+      </div>
+
+      <div class="rw-icode" role="tabpanel" id="icode-raw" aria-labelledby="tab-raw" hidden>
+        <p>Streamable HTTP, protocol 2025-11-25, JSON responses with no server stream. <code>GET /healthz</code> reports the store size and freshness without an MCP client.</p>
+        <div class="rw-snippet">
+          <button class="rw-copy" type="button" data-copy="code-raw">Copy</button>
+          <pre class="rw-code" id="code-raw">curl -s https://mcp.starlightweblab.com/ \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+        </div>
+      </div>
+
+      <ul class="rw-ilinks">
+        <li><a href="https://mcpize.com/mcp/regwatch" rel="noopener">Listing on MCPize</a></li>
         <li><a href="https://mcptry.com/servers/com.starlightweblab/regwatch" rel="noopener">Listing on mcptry</a></li>
         <li><a href="https://registry.modelcontextprotocol.io/v0/servers?search=com.starlightweblab/regwatch" rel="noopener">Official MCP Registry entry</a></li>
-        <li><a href="https://github.com/shining-startree/regwatch" rel="noopener">Source on GitHub</a></li>
+        <li><a href="https://github.com/shining-startree/regwatch" rel="noopener">Source on GitHub (MIT)</a></li>
+        <li><a href="https://mcp.starlightweblab.com/healthz" rel="noopener">/healthz — live store status</a></li>
       </ul>
     </div>
   </section>
 
+  <!-- ── limits ───────────────────────────────────────────────────── -->
   <section class="section" id="limits">
     <div class="wrap">
+      <p class="rw-eyebrow">07 — Where it stops</p>
       <div class="section-head">
         <h2>What it does not do</h2>
         <p>Stated up front, because a compliance answer that overstates itself is worse than no answer.</p>
       </div>
-      <ul class="rw-list">
-        <li>
+      <div class="rw-limits">
+        <div class="rw-limit">
           <h3>It is not legal advice, and it does not clear a transaction</h3>
-          <p>It shows what the official lists say and what changed between two reads. Screening decisions, licences and risk appetite stay with you and your counsel.</p>
-        </li>
-        <li>
+          <p>It reports what the official lists say and what changed between two reads. Screening decisions, licences and risk appetite stay with you and your counsel. There is no fuzzy matching and no verdict.</p>
+        </div>
+        <div class="rw-limit">
           <h3>History starts when we started reading</h3>
-          <p>A change is recorded when a daily collection sees it. A designation that was made and changed again between two collection runs is invisible, and a first load is marked as a baseline rather than a change.</p>
-        </li>
-        <li>
+          <p>Collection began on 2026-12-09. A change is recorded when a daily collection sees it; a designation made and changed again between two runs is invisible, and a first load is marked as a baseline rather than a change.</p>
+        </div>
+        <div class="rw-limit">
+          <h3>Daily, not real time</h3>
+          <p>The collection runs once a day. Every response states when the store was last read, so an agent can tell you how old its answer is — OpenSanctions and sanctions.io update far more often, at their prices.</p>
+        </div>
+        <div class="rw-limit">
           <h3>The free tier is deliberately limited</h3>
-          <p>Without a key the endpoint answers with a smaller window per call and a daily budget per IP, so one crawler cannot take the whole budget. A subscription removes both; the data itself is the same.</p>
-        </li>
-        <li>
+          <p>Without a key, the endpoint caps the window and the rows per call and allows 300 calls a day per IP, so one crawler cannot take the whole budget. A subscription removes the daily budget; the data itself is the same.</p>
+        </div>
+        <div class="rw-limit">
           <h3>Source quirks are carried, not corrected</h3>
-          <p>Where an official file is inconsistent (a malformed identifier, a date that cannot be right), it is kept as published and flagged in the summary, not silently rewritten.</p>
-        </li>
-      </ul>
+          <p>Where an official file is inconsistent — a malformed identifier, an impossible date, a programme tag that arrives with a stray bracket — it is kept as published and flagged in the summary, not silently rewritten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── faq ──────────────────────────────────────────────────────── -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <p class="rw-eyebrow">08 — Questions</p>
+      <div class="section-head">
+        <h2>Before you connect</h2>
+      </div>
+      <div class="rw-faq">
+        <details>
+          <summary>Do I need an API key to try it?</summary>
+          <p>No. Point any MCP client at <code>https://mcp.starlightweblab.com</code> and every tool works, with a smaller window and 300 calls a day per IP. The key only raises the budget — the data and the tools are identical.</p>
+        </details>
+        <details>
+          <summary>How current is the data?</summary>
+          <p>The store is refreshed by a daily collection (GitHub Actions, 00:30 UTC). <code>get_coverage</code> and <code>GET /healthz</code> report the timestamp of the last collection, and every response carries it, so nothing has to be taken on trust. It is not a real-time feed.</p>
+        </details>
+        <details>
+          <summary>Is this a sanctions screening tool?</summary>
+          <p>No. There is no fuzzy matching, no transliteration and no clear/flag verdict. RegWatch is the change record and the deadline list that sit next to a screener: it tells you when a listing, an alias, a programme or an effective date changed. For match decisions, use OpenSanctions, sanctions.io or a screening MCP server.</p>
+        </details>
+        <details>
+          <summary>How far back does the history go?</summary>
+          <p>From 2026-12-09, the first collection. Dates published by the source — such as a UK designation made in 2022 or a UN listing from 2018 — are stored, but amendments made before we started watching were never observed and are not invented.</p>
+        </details>
+        <details>
+          <summary>What happens when I stop paying?</summary>
+          <p>The key stops working and the endpoint falls back to the free tier: same data, smaller windows, 300 calls a day. There is nothing to export and nothing is deleted for you.</p>
+        </details>
+        <details>
+          <summary>Can I run it myself?</summary>
+          <p>Yes. The server is Python with SQLite and MIT-licensed: <a href="https://github.com/shining-startree/regwatch" rel="noopener">github.com/shining-startree/regwatch</a>. <code>python3 collect.py</code> refreshes a store from the key-free feeds and <code>python3 server.py</code> serves it over stdio.</p>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -277,7 +1243,7 @@
     <div class="wrap">
       <div class="card-panel">
         <h3>Built by Starlight Web Lab</h3>
-        <p>Small, self-serve tools with no account and no tracking: freight class, US import landed cost, AI-search schema, local file converters, and Korean public-procurement bid data. RegWatch is the data product — the one that gets more useful the longer it runs.</p>
+        <p>Small, self-serve tools with no account and no tracking: freight class, US import landed cost, AI-search schema, local file converters, Korean public-procurement bid data — and RegWatch, the data product that gets more useful the longer it runs.</p>
         <p><a href="../">All tools →</a></p>
       </div>
     </div>
@@ -316,22 +1282,164 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "RegWatch",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Any (remote MCP server)",
-  "url": "https://starlightweblab.com/regwatch/",
-  "description": "An MCP server serving regulatory and sanctions change history from the US Federal Register, OFAC SDN, the UN consolidated list, the UK Sanctions List and UK legislation, keeping delistings, relistings and field-level revisions the source files overwrite.",
-  "inLanguage": "en",
-  "publisher": { "@type": "Organization", "name": "Starlight Web Lab", "url": "https://starlightweblab.com/" },
-  "offers": [
-    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: no key, windows capped per call, daily call budget per IP", "url": "https://mcp.starlightweblab.com" },
-    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "MCPize route: 50 calls per month with an MCPize key", "url": "https://mcpize.com/mcp/regwatch" },
-    { "@type": "Offer", "price": "19", "priceCurrency": "USD", "description": "Direct subscription: 1,000 calls per month, billed monthly through Polar", "url": "https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" }
-  ],
-  "softwareVersion": "0.3.0",
-  "datePublished": "2026-12-14"
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://starlightweblab.com/regwatch/#app",
+      "name": "RegWatch",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (remote MCP server)",
+      "url": "https://starlightweblab.com/regwatch/",
+      "description": "A hosted MCP server serving the change history of the US Federal Register, OFAC SDN, the UN consolidated list, the UK Sanctions List and UK legislation: documents first seen, field-level revisions, and upcoming effective dates.",
+      "inLanguage": "en",
+      "softwareVersion": "0.4.0",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-16",
+      "license": "https://opensource.org/licenses/MIT",
+      "publisher": { "@type": "Organization", "name": "Starlight Web Lab", "url": "https://starlightweblab.com/" },
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: no key, every tool, 300 calls a day per IP, windows capped per call", "url": "https://mcp.starlightweblab.com" },
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "MCPize route: 50 calls per month with an MCPize key", "url": "https://mcpize.com/mcp/regwatch" },
+        { "@type": "Offer", "price": "19", "priceCurrency": "USD", "description": "Direct subscription: 1,000 calls per month, billed monthly through Polar", "url": "https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://starlightweblab.com/regwatch/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Do I need an API key to try RegWatch?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Any MCP client can connect to https://mcp.starlightweblab.com without a key: every tool works, with smaller windows and 300 calls a day per IP. A key only raises the call budget." }
+        },
+        {
+          "@type": "Question",
+          "name": "How current is the data?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A daily collection refreshes the store (GitHub Actions, 00:30 UTC). get_coverage and GET /healthz report the last collection time and every response carries it. It is not a real-time feed." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is RegWatch a sanctions screening tool?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. There is no fuzzy matching and no clear or flag verdict. RegWatch records what changed on five official lists and which effective dates are coming, to sit alongside a screener." }
+        },
+        {
+          "@type": "Question",
+          "name": "How far back does the history go?",
+          "acceptedAnswer": { "@type": "Answer", "text": "From 2026-12-09, the first collection. Dates published by a source are stored, but amendments made before collection began were never observed and are not invented." }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the $19/month subscription include?",
+          "acceptedAnswer": { "@type": "Answer", "text": "1,000 calls a month on the same server and the same data: no daily budget and full windows. Billed monthly by card through Polar and cancellable at any time." }
+        }
+      ]
+    }
+  ]
 }
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── JSON highlighting ─────────────────────────────────────────── */
+  var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
+  function escapeHtml(s) {
+    return s.replace(/[&<>]/g, function (c) { return ESC[c]; });
+  }
+  function highlight(el) {
+    if (!el || el.dataset.hl === "1") return;
+    var raw = el.textContent;
+    var html = escapeHtml(raw).replace(
+      /("(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+      function (m) {
+        var cls = "j-num";
+        if (m.charAt(0) === '"') cls = /:\s*$/.test(m) ? "j-key" : "j-str";
+        else if (m === "true" || m === "false") cls = "j-bool";
+        else if (m === "null") cls = "j-null";
+        return '<span class="' + cls + '">' + m + "</span>";
+      }
+    );
+    el.innerHTML = html;
+    el.dataset.hl = "1";
+  }
+
+  /* ── tabs ──────────────────────────────────────────────────────── */
+  function setupTabs(tablist) {
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    function select(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+      var panel = document.getElementById(tab.getAttribute("aria-controls"));
+      if (panel) {
+        Array.prototype.forEach.call(panel.querySelectorAll(".rw-json"), highlight);
+      }
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { select(tab); });
+      tab.addEventListener("keydown", function (e) {
+        var next = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = tabs[(i + 1) % tabs.length];
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") next = tabs[0];
+        else if (e.key === "End") next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); next.focus(); select(next); }
+      });
+    });
+  }
+
+  document.querySelectorAll('[role="tablist"]').forEach(setupTabs);
+  document.querySelectorAll(".rw-json").forEach(function (pre) {
+    var panel = pre.closest('[role="tabpanel"]');
+    if (!panel || !panel.hidden) highlight(pre);
+  });
+
+  /* ── copy buttons ──────────────────────────────────────────────── */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); resolve(); } catch (err) { reject(err); }
+      finally { document.body.removeChild(ta); }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    var target = document.getElementById(btn.getAttribute("data-copy"));
+    if (!target) return;
+    var text;
+    if (target.classList.contains("rw-json")) {
+      text = target.textContent;
+    } else {
+      text = target.dataset.raw || target.textContent;
+    }
+    copyText(text).then(function () {
+      var old = btn.textContent;
+      btn.dataset.done = "1";
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = old; btn.dataset.done = "0"; }, 1800);
+    }).catch(function () {
+      btn.textContent = "Press ⌘/Ctrl+C";
+      setTimeout(function () { btn.textContent = "Copy"; }, 2200);
+    });
+  });
+})();
 </script>
 </body>
 </html>
