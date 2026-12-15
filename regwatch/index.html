@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RegWatch — regulatory and sanctions change history as an MCP server | Starlight Web Lab</title>
-<meta name="description" content="An MCP server that keeps the change history official lists throw away: US Federal Register, OFAC SDN, the UN consolidated list and the UK Sanctions List — 27,297 documents, with delistings, relistings and alias changes kept as revisions.">
+<meta name="description" content="An MCP server that keeps the change history official lists throw away: US Federal Register, OFAC SDN, the UN consolidated list and the UK Sanctions List — 27,334 documents, with delistings, relistings and alias changes kept as revisions.">
 <link rel="canonical" href="https://starlightweblab.com/regwatch/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0B1E3A">
@@ -12,12 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Starlight Web Lab">
 <meta property="og:title" content="RegWatch — the change history official lists overwrite">
-<meta property="og:description" content="US Federal Register, OFAC SDN, UN and UK sanctions lists as an MCP server. 27,297 documents, delistings and alias changes kept as revisions.">
+<meta property="og:description" content="US Federal Register, OFAC SDN, UN and UK sanctions lists as an MCP server. 27,334 documents, delistings and alias changes kept as revisions.">
 <meta property="og:url" content="https://starlightweblab.com/regwatch/">
 <meta property="og:image" content="https://starlightweblab.com/regwatch/regwatch-icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="RegWatch — regulatory change history as an MCP server">
-<meta name="twitter:description" content="27,297 documents from five official sources, with the delistings, relistings and alias changes the source files overwrite.">
+<meta name="twitter:description" content="27,334 documents from five official sources, with the delistings, relistings and alias changes the source files overwrite.">
 <meta name="twitter:image" content="https://starlightweblab.com/regwatch/regwatch-icon-512.png">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -65,7 +65,7 @@
 
   <section class="hero">
     <div class="wrap">
-      <span class="eyebrow">MCP server · 27,297 documents · 5 official sources</span>
+      <span class="eyebrow">MCP server · 27,334 documents · 5 official sources</span>
       <img class="rw-icon" src="../regwatch-icon.png" width="64" height="64" alt="RegWatch">
       <h1 style="font-size:var(--type-2xl);letter-spacing:var(--tracking-display);line-height:1.12;margin:14px 0 14px">
         When a listing changes, the source overwrites it.<br>RegWatch keeps the day it changed.
@@ -77,11 +77,15 @@
         <em>“when did this change, and what exactly changed?”</em>
       </p>
       <ul class="hero-facts" style="margin:22px 0 0">
-        <li><strong>27,297</strong> documents</li>
+        <li><strong>27,334</strong> documents</li>
         <li><strong>5</strong> sources</li>
-        <li><strong>4</strong> tools</li>
-        <li><strong>Free</strong> 50 calls/month</li>
+        <li><strong>5</strong> tools</li>
+        <li><strong>Free</strong> no key needed</li>
       </ul>
+      <p style="margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <a href="https://mcpize.com/check/results/bf473269-49ed-40eb-8729-c6a81fd62420" rel="noopener"><img src="https://mcpize.com/badge/health/47156956f62fd009bd731902502595845c2a707e67aa2d1cfae2a71a6ad4e624" alt="MCPize health audit: grade A+, 95 out of 100" height="24"></a>
+        <span style="color:var(--color-text-secondary);font-size:.9rem">Independent 7-dimension audit, 2026-12-16: <strong>A+ 95/100</strong> — protocol, reliability and trust 100.</span>
+      </p>
       <p style="margin-top:22px">
         <a class="btn btn-primary" href="#install">Connect it to your client</a>
         <a class="btn" href="#pricing">Free vs $19/month</a>
@@ -127,12 +131,12 @@
           <tr>
             <td><strong>United States</strong></td>
             <td><strong>OFAC SDN</strong> — each designated individual, entity, vessel and aircraft with its programme, aliases (aka/fka/nka), title and remarks; delistings and relistings found by comparison.<br><strong>Federal Register</strong> — documents from BIS, FDA, CBP, CPSC, EPA and APHIS, with their dates and the fields that changed.</td>
-            <td>19,792</td>
+            <td>19,805</td>
           </tr>
           <tr>
             <td><strong>United Kingdom</strong></td>
             <td><strong>UK Sanctions List</strong> (FCDO statutory list) — designated parties merged from the name, address and alias rows by unique ID, with designation date, sanctions imposed and the UK statement of reasons.<br><strong>legislation.gov.uk</strong> — statutory instruments and their revision history, including changes made after publication.</td>
-            <td>6,497</td>
+            <td>6,521</td>
           </tr>
           <tr>
             <td><strong>United Nations</strong></td>
@@ -142,7 +146,7 @@
         </tbody>
       </table>
       <p style="margin-top:14px;color:var(--color-text-secondary);font-size:.9rem">
-        Counts read from the hosted store on 2026-12-15. Collections run once a day; the first run for a source is stored as a
+        Counts read from the hosted store on 2026-12-16. Collections run once a day; the first run for a source is stored as a
         baseline and is never reported as “newly designated”, because we did not observe that designation.
       </p>
     </div>
@@ -151,7 +155,7 @@
   <section class="section" id="tools">
     <div class="wrap">
       <div class="section-head">
-        <h2>Four tools</h2>
+        <h2>Five tools</h2>
         <p>Written for an assistant to call, not for a human to click.</p>
       </div>
       <ul class="rw-list">
@@ -171,34 +175,47 @@
           <h3>get_document</h3>
           <p>One document in full, with its revision history — every field that changed and when we recorded it.</p>
         </li>
+        <li>
+          <h3>get_coverage</h3>
+          <p>What the store holds per source and when it was last refreshed, so an empty search can be read as real coverage rather than a gap. No arguments.</p>
+        </li>
       </ul>
+      <p style="margin-top:18px;color:var(--color-text-secondary);font-size:.92rem">
+        All five tools are read-only, declare an output schema, and answer over stdio (<code>python3 server.py</code>) or
+        the hosted Streamable HTTP endpoint — the same surface on both.
+      </p>
     </div>
   </section>
 
   <section class="section" id="pricing">
     <div class="wrap">
       <div class="section-head">
-        <h2>Two ways in</h2>
-        <p>Start on the free tier with a key from MCPize, or take the direct subscription for a larger call budget.</p>
+        <h2>Three ways in</h2>
+        <p>The direct endpoint is open to try without an account. A subscription raises the budget; an MCPize key works too.</p>
       </div>
       <div class="rw-grid">
         <article class="card-panel">
           <span class="eyebrow">Free</span>
-          <h3>$0 · 50 calls a month</h3>
-          <p>Create an MCPize account, copy the key from the <a href="https://mcpize.com/mcp/regwatch" rel="noopener">listing</a>, and point your client at the endpoint. All four tools, all five sources, the full history — the only limit is the monthly call count.</p>
-          <p><a class="btn" href="#install">Connect with a free key</a></p>
+          <h3>$0 · no key, no account</h3>
+          <p>Point a client at <code>https://mcp.starlightweblab.com</code> and call the tools. Every tool, every source, the full history — with a smaller window per call (<code>since_days</code> ≤ 90, <code>limit</code> ≤ 20) and a daily call budget per IP. Each response says <code>tier: "free"</code> so an agent knows what it received.</p>
+          <p><a class="btn" href="#install">Connect without a key</a></p>
         </article>
         <article class="card-panel" style="border-color:var(--color-accent, #20C7B8)">
           <span class="eyebrow">Direct subscription</span>
           <h3>$19 / month · 1,000 calls a month</h3>
-          <p>Twenty times the call budget, billed monthly by card through Polar, cancelled any time. Checkout, invoices and tax are handled by Polar as merchant of record, so the receipt is a proper invoice.</p>
+          <p>Full windows, no daily budget, billed monthly by card through Polar and cancelled any time. Checkout, invoices and tax are handled by Polar as merchant of record, so the receipt is a proper invoice.</p>
           <p><a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" rel="noopener">Subscribe — $19/month</a></p>
           <p style="color:var(--color-text-secondary);font-size:.9rem">
-            After checkout Polar emails a licence key. Reply to the receipt, or write to
-            <a href="mailto:hello@starlightweblab.com?subject=RegWatch%20access">hello@starlightweblab.com</a>, and your
-            endpoint key follows within one business day (KST) — the endpoint itself checks MCPize keys, so this step
-            connects the two.
+            The licence key Polar shows at checkout <strong>works immediately</strong>: send it as
+            <code>Authorization: Bearer &lt;key&gt;</code> and the endpoint validates it with Polar on the first call.
+            No email, no waiting for a reply.
           </p>
+        </article>
+        <article class="card-panel">
+          <span class="eyebrow">MCPize</span>
+          <h3>Free tier with an MCPize key</h3>
+          <p>Prefer the marketplace? The same server is on <a href="https://mcpize.com/mcp/regwatch" rel="noopener">MCPize</a> at <code>https://regwatch.mcpize.run</code> with an MCPize key and 50 calls a month — useful when other MCPize servers already share one key.</p>
+          <p><a class="btn" href="https://mcpize.com/mcp/regwatch" rel="noopener">Get an MCPize key</a></p>
         </article>
       </div>
       <p style="margin-top:16px;color:var(--color-text-secondary);font-size:.9rem">
@@ -212,11 +229,14 @@
     <div class="wrap">
       <div class="section-head">
         <h2>Install</h2>
-        <p>An MCP client, an API key from the hosting platform, one command.</p>
+        <p>An MCP client and one command. No key on the free tier.</p>
       </div>
-      <p>The server is published in the official MCP Registry as <code>com.starlightweblab/regwatch</code> and hosted at MCPize. The free tier is 50 calls a month, which is enough to try it against your own watchlist.</p>
-      <pre class="rw-code">claude mcp add --transport http regwatch https://regwatch.mcpize.run \
-  --header 'Authorization: Bearer YOUR_MCPIZE_KEY'</pre>
+      <p>The server is published in the official MCP Registry as <code>com.starlightweblab/regwatch</code> and hosted on our own domain, with the MCPize gateway as the marketplace route. Free tier first:</p>
+      <pre class="rw-code">claude mcp add --transport http regwatch https://mcp.starlightweblab.com</pre>
+      <p style="margin-top:16px">With a $19/month subscription, add the licence key Polar gave you at checkout:</p>
+      <pre class="rw-code">claude mcp add --transport http regwatch https://mcp.starlightweblab.com \
+  --header 'Authorization: Bearer YOUR_POLAR_LICENSE_KEY'</pre>
+      <p style="margin-top:16px">Any other client: JSON-RPC over Streamable HTTP (protocol 2025-11-25, JSON responses, no server stream), and <code>GET /healthz</code> reports the store size and freshness without an MCP client.</p>
       <ul class="rw-links" style="margin-top:18px">
         <li><a href="https://mcpize.com/mcp/regwatch" rel="noopener">Listing on MCPize (get a key)</a></li>
         <li><a href="https://mcptry.com/servers/com.starlightweblab/regwatch" rel="noopener">Listing on mcptry</a></li>
@@ -242,8 +262,8 @@
           <p>A change is recorded when a daily collection sees it. A designation that was made and changed again between two collection runs is invisible, and a first load is marked as a baseline rather than a change.</p>
         </li>
         <li>
-          <h3>The endpoint requires a key</h3>
-          <p>Calls need an API key in an <code>Authorization</code> header — a free MCPize key, or the key that comes with a direct subscription. A directory that tries the endpoint without one sees only the sign-in answer; that is why some listings show no tool list for this server.</p>
+          <h3>The free tier is deliberately limited</h3>
+          <p>Without a key the endpoint answers with a smaller window per call and a daily budget per IP, so one crawler cannot take the whole budget. A subscription removes both; the data itself is the same.</p>
         </li>
         <li>
           <h3>Source quirks are carried, not corrected</h3>
@@ -305,7 +325,8 @@
   "inLanguage": "en",
   "publisher": { "@type": "Organization", "name": "Starlight Web Lab", "url": "https://starlightweblab.com/" },
   "offers": [
-    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: 50 calls per month, key from MCPize" },
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: no key, windows capped per call, daily call budget per IP", "url": "https://mcp.starlightweblab.com" },
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "MCPize route: 50 calls per month with an MCPize key", "url": "https://mcpize.com/mcp/regwatch" },
     { "@type": "Offer", "price": "19", "priceCurrency": "USD", "description": "Direct subscription: 1,000 calls per month, billed monthly through Polar", "url": "https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" }
   ],
   "softwareVersion": "0.3.0",
