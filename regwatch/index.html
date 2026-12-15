@@ -54,6 +54,7 @@
     <nav class="site-nav" aria-label="Site">
       <a href="#sources">Sources</a>
       <a href="#tools">Tools</a>
+      <a href="#pricing">Pricing</a>
       <a href="#install">Install</a>
       <a href="#limits">Limits</a>
     </nav>
@@ -83,6 +84,7 @@
       </ul>
       <p style="margin-top:22px">
         <a class="btn btn-primary" href="#install">Connect it to your client</a>
+        <a class="btn" href="#pricing">Free vs $19/month</a>
         <a class="btn" href="https://mcptry.com/servers/com.starlightweblab/regwatch" rel="noopener">See the listing on mcptry</a>
       </p>
     </div>
@@ -173,6 +175,39 @@
     </div>
   </section>
 
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Two ways in</h2>
+        <p>Start on the free tier with a key from MCPize, or take the direct subscription for a larger call budget.</p>
+      </div>
+      <div class="rw-grid">
+        <article class="card-panel">
+          <span class="eyebrow">Free</span>
+          <h3>$0 · 50 calls a month</h3>
+          <p>Create an MCPize account, copy the key from the <a href="https://mcpize.com/mcp/regwatch" rel="noopener">listing</a>, and point your client at the endpoint. All four tools, all five sources, the full history — the only limit is the monthly call count.</p>
+          <p><a class="btn" href="#install">Connect with a free key</a></p>
+        </article>
+        <article class="card-panel" style="border-color:var(--color-accent, #20C7B8)">
+          <span class="eyebrow">Direct subscription</span>
+          <h3>$19 / month · 1,000 calls a month</h3>
+          <p>Twenty times the call budget, billed monthly by card through Polar, cancelled any time. Checkout, invoices and tax are handled by Polar as merchant of record, so the receipt is a proper invoice.</p>
+          <p><a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" rel="noopener">Subscribe — $19/month</a></p>
+          <p style="color:var(--color-text-secondary);font-size:.9rem">
+            After checkout Polar emails a licence key. Reply to the receipt, or write to
+            <a href="mailto:hello@starlightweblab.com?subject=RegWatch%20access">hello@starlightweblab.com</a>, and your
+            endpoint key follows within one business day (KST) — the endpoint itself checks MCPize keys, so this step
+            connects the two.
+          </p>
+        </article>
+      </div>
+      <p style="margin-top:16px;color:var(--color-text-secondary);font-size:.9rem">
+        Prices in US dollars. The subscription is a call budget for the same server, not a different data set:
+        nothing is held back from the free tier.
+      </p>
+    </div>
+  </section>
+
   <section class="section" id="install">
     <div class="wrap">
       <div class="section-head">
@@ -208,7 +243,7 @@
         </li>
         <li>
           <h3>The endpoint requires a key</h3>
-          <p>Calls need an MCPize API key in an <code>Authorization</code> header, so a directory that tries the endpoint without one sees only the sign-in answer. That is why some listings show no tool list for this server.</p>
+          <p>Calls need an API key in an <code>Authorization</code> header — a free MCPize key, or the key that comes with a direct subscription. A directory that tries the endpoint without one sees only the sign-in answer; that is why some listings show no tool list for this server.</p>
         </li>
         <li>
           <h3>Source quirks are carried, not corrected</h3>
@@ -269,7 +304,10 @@
   "description": "An MCP server serving regulatory and sanctions change history from the US Federal Register, OFAC SDN, the UN consolidated list, the UK Sanctions List and UK legislation, keeping delistings, relistings and field-level revisions the source files overwrite.",
   "inLanguage": "en",
   "publisher": { "@type": "Organization", "name": "Starlight Web Lab", "url": "https://starlightweblab.com/" },
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: 50 calls per month" },
+  "offers": [
+    { "@type": "Offer", "price": "0", "priceCurrency": "USD", "description": "Free tier: 50 calls per month, key from MCPize" },
+    { "@type": "Offer", "price": "19", "priceCurrency": "USD", "description": "Direct subscription: 1,000 calls per month, billed monthly through Polar", "url": "https://buy.polar.sh/polar_cl_lCYBHw7Yp1g5gzo96YWQcRE1wbp5gsHossRT80OZjcB" }
+  ],
   "softwareVersion": "0.3.0",
   "datePublished": "2026-12-14"
 }
