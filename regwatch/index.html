@@ -257,9 +257,11 @@
   .rw-code .k { color: var(--teal-300); }
 
   /* comparison table */
-  .rw-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--rad-lg); }
+  .rw-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; border-radius: var(--rad-lg); }
+  .rw-hint { display: none; margin: 0 0 8px; font-family: var(--mono); font-size: .72rem; color: var(--ink-300); }
+  @media (max-width: 900px) { .rw-hint { display: block; } }
   .rw-cmp {
-    width: 100%; min-width: 780px; border-collapse: separate; border-spacing: 0;
+    width: 100%; min-width: 720px; border-collapse: separate; border-spacing: 0;
     font-size: .82rem;
   }
   .rw-cmp th, .rw-cmp td {
@@ -837,6 +839,7 @@ curl -s https://mcp.starlightweblab.com/ \
         </article>
       </div>
 
+      <p class="rw-hint">↔ swipe the table sideways to compare all four products</p>
       <div class="rw-scroll">
         <table class="rw-cmp">
           <caption class="fine" style="text-align:left;font-size:.76rem;padding:0 0 10px">Compared with the three products a buyer usually weighs against it.</caption>
