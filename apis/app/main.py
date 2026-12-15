@@ -33,7 +33,7 @@ VERSION = "1.0.0"
 SERVICE = "starlight-korean-apis"
 
 app = FastAPI(
-    title="Starlight Korean Data APIs",
+    title="Starlight Korean Data API",
     version=VERSION,
     description=(
         "Korean document normalization, business-registration and address verification, "
@@ -269,7 +269,7 @@ def _build_spec() -> dict:
         contact=app.contact,
         license_info=app.license_info,
     )
-    spec["info"]["title"] = "Starlight Korean Data APIs"
+    spec["info"]["title"] = "Starlight Korean Data API"
     spec["info"]["description"] = (
         "Korean text and identity verification APIs in one place.\n\n"
         "- **/v1/normalize** — extract and normalize addresses, business numbers (checksum "
