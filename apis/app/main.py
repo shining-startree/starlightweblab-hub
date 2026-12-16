@@ -17,9 +17,11 @@ Both are verified here when the matching environment variable is set.
 """
 from __future__ import annotations
 
+import json
 import os
 import time
 from typing import Any
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -132,6 +134,36 @@ class VerifyAddressRequest(BaseModel):
                          json_schema_extra={"example": "서울특별시 강남구 테헤란로 123 4층"})
 
 
+async def _extract_payload(request: Request) -> dict[str, Any]:
+    """Accept JSON, form-urlencoded, multipart/form-data, or query parameters."""
+    data: dict[str, Any] = {}
+    ct = request.headers.get("content-type", "").lower()
+    raw_body = await request.body()
+    if raw_body:
+        if "application/json" in ct or raw_body.lstrip().startswith(b"{"):
+            try:
+                parsed = json.loads(raw_body)
+                if isinstance(parsed, dict):
+                    data.update(parsed)
+            except Exception:
+                pass
+        elif "application/x-www-form-urlencoded" in ct:
+            qs = parse_qs(raw_body.decode("utf-8", errors="replace"), keep_blank_values=False)
+            for k, v in qs.items():
+                data[k] = v[0] if len(v) == 1 else v
+        elif "multipart/form-data" in ct:
+            try:
+                form = await request.form()
+                for k, v in form.items():
+                    if isinstance(v, str):
+                        data[k] = v
+            except Exception:
+                pass
+    for k, v in request.query_params.items():
+        data.setdefault(k, v)
+    return data
+
+
 # ------------------------------------------------------------------ endpoints
 
 @app.get("/healthz", tags=["ops"], summary="Liveness probe")
@@ -177,19 +209,42 @@ def meta() -> dict:
           description="Turns receipt, contract, invoice or notice text into structured JSON: road-name "
                       "and lot-number addresses, 사업자등록번호 with checksum, ISO dates, KRW amounts "
                       "(억/만/천 and 한글 금액), phones in E.164, company names, labelled fields, and "
-                      "masked 주민등록번호/카드번호. Batch up to 10 documents per call.")
-def v1_normalize(body: NormalizeRequest, request: Request,
-                 zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
-                 rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
-                 rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
-                 api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
+                      "masked 주민등록번호/카드번호. Batch up to 10 documents per call.",
+          openapi_extra={
+              "requestBody": {
+                  "required": True,
+                  "content": {
+                      "application/json": {"schema": NormalizeRequest.model_json_schema()},
+                      "application/x-www-form-urlencoded": {"schema": NormalizeRequest.model_json_schema()},
+                  },
+              }
+          })
+async def v1_normalize(request: Request,
+                       zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
+                       rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
+                       rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
+                       api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
     _authorize(request, zyla, rapid, api_key)
     _rate_limit(_client_id(request, zyla, rapid_user, api_key))
+    payload = await _extract_payload(request)
+    raw_texts = payload.get("texts")
+    if isinstance(raw_texts, str) and raw_texts.lstrip().startswith("["):
+        try:
+            raw_texts = json.loads(raw_texts)
+        except Exception:
+            raw_texts = None
+    raw_options = payload.get("options")
+    if isinstance(raw_options, str) and raw_options.lstrip().startswith("{"):
+        try:
+            raw_options = json.loads(raw_options)
+        except Exception:
+            raw_options = None
+    options = raw_options if isinstance(raw_options, dict) else None
 
-    if body.texts:
-        if len(body.texts) > 10:
+    if isinstance(raw_texts, list) and raw_texts:
+        if len(raw_texts) > 10:
             raise HTTPException(400, {"error": "batch_too_large", "message": "Max 10 documents per call."})
-        docs = [normalize.normalize_document(t, body.options) for t in body.texts]
+        docs = [normalize.normalize_document(str(t), options) for t in raw_texts]
         return JSONResponse({
             "ok": True,
             "batch": True,
@@ -197,9 +252,10 @@ def v1_normalize(body: NormalizeRequest, request: Request,
             "documents": docs,
             "warnings": [w for d in docs for w in d["warnings"]],
         })
-    if not body.text or not body.text.strip():
+    text = payload.get("text")
+    if not isinstance(text, str) or not text.strip():
         raise HTTPException(400, {"error": "empty_text", "message": "Send 'text' or 'texts'."})
-    result = normalize.normalize_document(body.text, body.options)
+    result = normalize.normalize_document(text, options)
     return JSONResponse(result)
 
 
@@ -207,17 +263,34 @@ def v1_normalize(body: NormalizeRequest, request: Request,
           summary="Verify a Korean business registration number",
           description="Checks the 10-digit 사업자등록번호 checksum offline and, when the National Tax "
                       "Service provider is configured, returns current status (계속/휴업/폐업), tax type "
-                      "and optional 진위확인 with 대표자명 + 개업일자.")
-def v1_verify_business(body: VerifyBusinessRequest, request: Request,
-                       zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
-                       rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
-                       rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
-                       api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
+                      "and optional 진위확인 with 대표자명 + 개업일자.",
+          openapi_extra={
+              "requestBody": {
+                  "required": True,
+                  "content": {
+                      "application/json": {"schema": VerifyBusinessRequest.model_json_schema()},
+                      "application/x-www-form-urlencoded": {"schema": VerifyBusinessRequest.model_json_schema()},
+                  },
+              }
+          })
+async def v1_verify_business(request: Request,
+                             zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
+                             rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
+                             rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
+                             api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
     _authorize(request, zyla, rapid, api_key)
     _rate_limit(_client_id(request, zyla, rapid_user, api_key))
-    if not body.business_number or not body.business_number.strip():
-        raise HTTPException(400, {"error": "empty_business_number"})
-    result = biznum.lookup(body.business_number, body.representative, body.start_date)
+    payload = await _extract_payload(request)
+    business_number = payload.get("business_number")
+    if not isinstance(business_number, str) or not business_number.strip():
+        raise HTTPException(400, {"error": "empty_business_number", "message": "Send 'business_number'."})
+    rep = payload.get("representative")
+    start_date = payload.get("start_date")
+    result = biznum.lookup(
+        business_number,
+        rep if isinstance(rep, str) and rep.strip() else None,
+        start_date if isinstance(start_date, str) and start_date.strip() else None,
+    )
     result["ok"] = True
     return JSONResponse(result)
 
@@ -225,17 +298,28 @@ def v1_verify_business(body: VerifyBusinessRequest, request: Request,
 @app.post("/v1/verify-address", tags=["verify"],
           summary="Parse and validate a Korean address",
           description="Splits a road-name (도로명) or lot-number (지번) address into 시도/시군구/도로명/"
-                      "건물번호/상세, returns a canonical single-line form and flags incomplete input.")
-def v1_verify_address(body: VerifyAddressRequest, request: Request,
-                      zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
-                      rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
-                      rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
-                      api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
+                      "건물번호/상세, returns a canonical single-line form and flags incomplete input.",
+          openapi_extra={
+              "requestBody": {
+                  "required": True,
+                  "content": {
+                      "application/json": {"schema": VerifyAddressRequest.model_json_schema()},
+                      "application/x-www-form-urlencoded": {"schema": VerifyAddressRequest.model_json_schema()},
+                  },
+              }
+          })
+async def v1_verify_address(request: Request,
+                            zyla: str | None = Header(None, alias="X-Zyla-API-Key"),
+                            rapid: str | None = Header(None, alias="X-RapidAPI-Proxy-Secret"),
+                            rapid_user: str | None = Header(None, alias="X-RapidAPI-User"),
+                            api_key: str | None = Header(None, alias="X-API-Key")) -> JSONResponse:
     _authorize(request, zyla, rapid, api_key)
     _rate_limit(_client_id(request, zyla, rapid_user, api_key))
-    if not body.address or not body.address.strip():
-        raise HTTPException(400, {"error": "empty_address"})
-    result = address_mod.normalize_address(body.address)
+    payload = await _extract_payload(request)
+    addr = payload.get("address")
+    if not isinstance(addr, str) or not addr.strip():
+        raise HTTPException(400, {"error": "empty_address", "message": "Send 'address'."})
+    result = address_mod.normalize_address(addr)
     result.setdefault("ok", True)
     return JSONResponse(result)
 
