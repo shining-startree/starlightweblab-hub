@@ -81,3 +81,29 @@ Zyla는 가격 티어를 플랫폼이 정하고 호출량만 정할 수 있다. 
 korean, korea address, 사업자등록번호, business number, korean text parser, receipt parser,
 invoice parsing, korean date, korean amount, KIPRIS, trademark korea, 주소 정규화, OCR post-processing,
 korean NLP, 주민등록번호 마스킹, data validation
+
+
+---
+
+## 반영된 마켓 문안 (2026-12-17 트랙 4 작업 기준)
+
+### RapidAPI 숏디스크립션 (134자, 적용 완료)
+
+Korean text in, clean JSON out: addresses, 사업자등록번호 checksum and live NTS status, dates, KRW amounts, masked PII. Free 500 calls/month.
+
+### RapidAPI 롱디스크립션 (적용 완료)
+
+`### Korean documents in, predictable JSON out` 로 시작 → 가격 라인(BASIC 500회 무료 / PRO $9.99 5,000회) → 엔드포인트 3종 불릿 → 예시(입력 문서 + 축약 응답) → Processing and data → Good fits.
+문서 탭(README)은 별도로 4.3k자 작성: Quick start(폼 인코딩 curl), 엔드포인트 3종, 한도·에러 표(BASIC 500/월·1,000/시간, PRO 5,000/월), Data handling, Support.
+
+### Zyla 숏디스크립션 교체안 (미적용 — 재심사 중)
+
+현재 값은 197/200자로 "...phone numbers"에서 잘린 불릿 나열이라 카드에서 문장이 끊긴다. 재심사 승인 후 아래 194자로 교체할 것:
+
+> Parse Korean receipts, contracts and notices into JSON: addresses, business registration numbers (checksum + NTS status), dates, KRW amounts, masked PII. Plus address and business number checks.
+
+### 정확도 메모
+
+- RapidAPI PRO에는 초과 과금(overage)이 설정되어 있지 않다. "초과 $0.002/건" 문구는 어느 마켓에도 쓰지 않는다.
+- RapidAPI ULTRA 플랜은 `$0.00 · 500,000회/월`로 켜져 있다가 2026-12-17에 Hide 처리했다(신규 가입 차단, 기존 가입자 유지). 다시 켜지 말 것 — 가격 없이 무제한 무료 통로가 된다.
+- BASIC Deprecated 카드는 찬별 님 본인 구독(500,000회/월)에서 나온다. 새 BASIC으로 옮기거나 구독을 취소하면 공개 요금 페이지에서 사라진다.
