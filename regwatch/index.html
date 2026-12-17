@@ -417,7 +417,7 @@
       <div>
         <a class="rw-live" href="https://mcp.starlightweblab.com/healthz" rel="noopener">
           <i aria-hidden="true"></i>
-          <span>endpoint live · last collection <b>2026-12-15 19:45 UTC</b></span>
+          <span>endpoint live · collected daily · store as of <b>2026-12-16 11:52 UTC</b></span>
         </a>
 
         <h1 style="margin-top:18px">The list is overwritten every morning. <em>RegWatch keeps the diff.</em></h1>
@@ -474,7 +474,7 @@
             effective <strong>2027-01-05</strong> — 21 days out — with 9 more before 2027-06-13.
           </p>
           <p class="rw-msg rw-msg-tool">
-            <span><b>get_changes</b> {"since_days":7} → 215 new · 0 revised</span>
+            <span><b>get_changes</b> {"since_days":7} → 215 new in the window (92 rows returned) · 0 revised</span>
             <span>OFAC 8 · UK sanctions 4 · Federal Register 162 · UK legislation 41</span>
           </p>
           <p class="rw-msg rw-msg-bot">
@@ -518,6 +518,8 @@
             <p class="rw-gets">
               Documents first seen in the window, plus every field-level revision recorded in it —
               designation, delisting, relisting, a moved effective date, an added alias.
+              <code>new_by_source</code> counts every match in the window; <code>new_count</code> and the
+              two arrays hold the rows left after the per-source cap (<code>per_source_limit</code>, 40).
             </p>
           </div>
           <div class="rw-resp">
