@@ -96,11 +96,14 @@ Korean text in, clean JSON out: addresses, 사업자등록번호 checksum and li
 `### Korean documents in, predictable JSON out` 로 시작 → 가격 라인(BASIC 500회 무료 / PRO $9.99 5,000회) → 엔드포인트 3종 불릿 → 예시(입력 문서 + 축약 응답) → Processing and data → Good fits.
 문서 탭(README)은 별도로 4.3k자 작성: Quick start(폼 인코딩 curl), 엔드포인트 3종, 한도·에러 표(BASIC 500/월·1,000/시간, PRO 5,000/월), Data handling, Support.
 
-### Zyla 숏디스크립션 교체안 (미적용 — 재심사 중)
+### Zyla 숏디스크립션 (적용 완료 — 2026-12-18)
 
-현재 값은 197/200자로 "...phone numbers"에서 잘린 불릿 나열이라 카드에서 문장이 끊긴다. 재심사 승인 후 아래 194자로 교체할 것:
+2026-12-18 08:29 라이브 승인 후, 편집 화면 값이 145/200자 `Korean text and identity verification APIs in one place. - /v1/normalize — extract and normalize addresses, business numbers (checksum verified).` (문장이 `verified).`에서 끊김)로 바뀌어 있어 아래 194자로 교체·저장했다. 저장 후 재심사 경고 없이 바로 반영되었고, 공개 페이지 상단·Overview 모두 새 문안으로 확인했다(2026-12-18 16:5x KST). 상태는 Live, 에러 없음.
 
 > Parse Korean receipts, contracts and notices into JSON: addresses, business registration numbers (checksum + NTS status), dates, KRW amounts, masked PII. Plus address and business number checks.
+
+- 주의(관찰): 수정 전 공개 URL은 `/api-marketplace/natural+language+processing+%28nlp%29/...16639`로 리다이렉트(=카테고리 NLP)였는데, 저장 후 카테고리가 `Other`로 바뀌었다(공개 URL `/api-marketplace/other/...16639`, My APIs → Identity → Category `Other`). 편집 5단계 폼에는 카테고리 항목이 없다. 분류를 되돌리려면 Zyla 지원(hello@zylalabs.com)에 요청이 필요할 수 있다.
+- Zyla 정산(Provider Settings): Payouts 비활성. ① Tax Information — Not submitted. 비거주자(No, U.S. person) → Individual → **W-8BEN** 양식(irs.gov/pub/irs-pdf/fw8ben.pdf) 완성본 업로드(필수, PDF/JPG/PNG ≤2MB) + "I certify that the services are performed outside the United States" 체크. ② Payout Method — PayPal 이메일 `dovmfvkdl574@gmail.com` 입력(필수). 세금양식 없이는 저장이 막혀(파일 필드 required) 아직 제출하지 않음. 수수료 2%, 결제 후 60일 뒤 가용, 매월 20~30일 지급. 신분증 인증(Stripe Identity)은 별도 페이지에 있으나 아직 요구되지 않음.
 
 ### 정확도 메모
 
