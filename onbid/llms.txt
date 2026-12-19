@@ -5,7 +5,7 @@
 
 - 사이트: https://starlightweblab.com/onbid/
 - 운영: Starlight Web Lab (starlightweblab.com), 문의 hello@starlightweblab.com
-- 갱신: 2026-12-19 06:42 KST (원본 매시간)
+- 갱신: 2026-12-20 06:44 KST (원본 매시간)
 - 규모: 입찰 가능·예정 14,240건 (부동산 13,087 · 차량 257 · 동산 896)
 - 지표 정의
   - 할인율 = 1 − 최저입찰가 ÷ 감정가 (이 사이트 계산값)
